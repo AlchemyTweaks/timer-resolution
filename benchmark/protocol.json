@@ -1,0 +1,97 @@
+{
+  "_comment": [
+    "FROZEN ANALYSIS PROTOCOL. Fill this in and hash it BEFORE the first",
+    "benchmark run. analyze_runs.py records its SHA-256 in the manifest, so a",
+    "protocol edited after the data was seen is detectable.",
+    "",
+    "Every field below is a decision that must be made while you are still",
+    "blind to the outcome. That is the whole point of the file.",
+    "",
+    "sesoi is YOUR judgement of the smallest difference you would act on. It",
+    "is not a standard of the field and the report says so. Defend it on",
+    "camera in one sentence or drop it and rely on the primary verdict alone."
+  ],
+  "study_id": "TIMER-RES-2026-08",
+  "frozen_at": "2026-10-13T17:26:23Z",
+  "machine_id": "i5-10400F_26300.9457_VBSon",
+  "build": "26300.9457",
+  "vbs": "on",
+  "primary_endpoint": "frametime_p99",
+  "state_encoding": "<persistent>.<runtime>. Persistent, one per boot, changed only by a reboot: S0 (stock), S0p (the sham S0', SerializeTimerExpiration = 1, which is already the default), S1 (GlobalTimerResolutionRequests = 1). Runtime, switched inside the boot with no reboot: none (no timer tool), r5000 (resident tool at 0.500), r5146 (resident tool at 0.5146, the machine's own value: the 2.12 contingency replaced 0.507 after the Prime95 sweep of 2026-10-11 found it at a 1.1 percent third-tick rate). Nine states in total, every one of them in every block.",
+  "primary_comparison": "S1.r5146 vs S0.none",
+  "primary_comparison_meaning": "the recommended package (key = 1 plus a resident tool at the machine's own value, 0.5146) against stock. It is the question a viewer actually asks. Change it here, before the first run, if a different single question should decide. analyze_runs.py refuses to run if the command line contradicts it.",
+  "secondary_comparisons": [
+    "S0.r5146 vs S0.none    the tool alone. Read from invocation A",
+    "S1.none vs S0.none     the key alone. Predicted zero: with no request there is nothing to extend. Invocation A",
+    "S1.r5146 vs S0.r5146   what the key adds while the tool runs, the C1 core of 2.1. Invocation B",
+    "S0.r5000 vs S0.r5146   0.500 against 0.5146 with no key. Invocation B",
+    "S1.r5000 vs S1.r5146   0.500 against 0.5146 with the key. Invocation C, sham band from S0p.r5146 against S0.r5146"
+  ],
+  "primary_workload": "cs2_static_cap141",
+  "primary_workload_description": "Counter-Strike 2 on an offline listen server, warmup paused, no bots, one fixed position and view restored before every capture by alchemy_scene.cfg (setpos/setang; a copy is kept in TIMER ΣΕΝΑΡΙΑ\\LOGS), no input during the capture. fps_max 141 set in game by bind F9 (fps_max 0 by F10 for the UNCAP capture). Fullscreen Windowed, in-game V-Sync off, AMD Anti-Lag 2 off. Adrenalin: Anti-Lag, Chill, Boost, RSR and Enhanced Sync off, Wait for Vertical Refresh Always Off, FreeSync on, display at 144 Hz. PresentMon on cs2.exe only, timed 120 s capture after 60 s of warm-up at the same cap.",
+  "secondary_endpoints": [
+    "frametime_mean",
+    "fps_1pct_low"
+  ],
+  "exploratory_endpoints": [
+    "sleep1_delta_ms",
+    "stutter_count",
+    "dpc_max_us",
+    "isr_max_us"
+  ],
+  "lower_is_better": [
+    "frametime_p99",
+    "frametime_mean",
+    "stutter_count",
+    "dpc_max_us",
+    "isr_max_us",
+    "sleep1_delta_ms"
+  ],
+  "sesoi": {
+    "frametime_p99": 0.5,
+    "frametime_mean": 0.3
+  },
+  "sesoi_justification": "frametime_p99 0.5 ms: at the 141 fps cap one frame lasts 7.09 ms, so 0.5 ms is 7 percent of a frame and the size of one 0.5 ms timer tick, the smallest step the tweak itself claims to change; a smaller difference cannot be attributed to the mechanism under test. frametime_mean 0.3 ms: at the cap a 0.3 ms shift in mean frametime is about 6 fps on a 141 fps counter, the smallest change a player could read off the in-game fps display.",
+  "estimand": "median",
+  "alpha": 0.05,
+  "iters": 20000,
+  "seed": 20260810,
+  "min_runs": 5,
+  "min_blocks": 6,
+  "capture_seconds": 120,
+  "warmup_completion_criterion": "time based: 2 min idle after login, 3 min in the scene at fps_max 141 at the start of every boot, then 60 s in the scene at the capture's own frame cap before every capture; package temperature from the preflight log must lie inside valid_operating_window",
+  "valid_operating_window": {
+    "_comment": "PRESPECIFIED. Never reject a run for being far from the median of its own condition; that is post hoc and can delete a real effect.",
+    "package_temp_c_max": 85,
+    "package_temp_c_min": 30,
+    "no_thermal_throttling_flag": true,
+    "ac_power_required": true
+  },
+  "exclusion_rules": [
+    "a run outside the valid operating window above",
+    "a run whose positive control failed",
+    "a run whose revert verification failed",
+    "a run whose granted value differs from the value declared for its state",
+    "a run interrupted by an update, a crash or an overlay appearing"
+  ],
+  "failed_run_replacement": "replace within the same block, same order position, and log both the failed and the replacement run",
+  "stopping_rule": "stop at min_blocks completed blocks. Do not inspect outcomes and then add blocks.",
+  "multiplicity": {
+    "policy": "one primary endpoint decides. Secondary and exploratory endpoints are reported with intervals and are never used to select a winner.",
+    "no_winner_selection": true
+  },
+  "one_pct_low_definition": {
+    "_comment": "Ambiguous in the community and must be pinned. Pick ONE and never change it.",
+    "chosen": "frametime_p99",
+    "computation": "MsBetweenPresents of every present of the game process in the capture; 99th percentile by linear interpolation between closest ranks (Hyndman and Fan type 7); fps_1pct_low = 1000 / frametime_p99. Implemented in 2_ΑΝΑΛΥΣΗ/build_run_log.py",
+    "meaning": "the 99th percentile of the frametime distribution within one run, in milliseconds, computed over all frames after the warm-up period",
+    "not": [
+      "the mean of the slowest 1 percent of frames",
+      "the reciprocal of the mean of the slowest 1 percent, reported as FPS",
+      "the smallest element of the sample, which is what a naive implementation returns for n < 100"
+    ]
+  },
+  "waived_gates": [],
+  "multi_granted_states": [],
+  "run_kit": "Desktop\\TIMER ΣΕΝΑΡΙΑ, 1_ΟΔΗΓΙΕΣ.txt and 2_ΣΕΙΡΑ_18_BOOTS.txt of 2026-10-13. Persistent states applied by REGISTRY_*.cmd and verified by CHECK.cmd (LOGS\\registry_log.csv, LOGS\\check_log.csv). Runtime states held by TIMER_*.cmd; granted_hns of every step read from LOGS\\timer (NONE included, via TIMER_NONE.cmd in monitor-only mode). Positive control per boot: SLEEP_CHECK.cmd (MeasureSleep, 200 samples, non-requesting process) with 0.5146 held, expected Avg below 1 ms in S1 and about 14 ms in S0 and S0p (LOGS\\sleep). Block order: S1 S0 S0p | S0 S0p S1 | S0p S1 S0 | S0p S0 S1 | S1 S0p S0 | S0 S1 S0p. Runtime order per boot: none, r5000, r5146, r5146, r5000, none."
+}

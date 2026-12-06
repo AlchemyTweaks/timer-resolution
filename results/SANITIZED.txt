@@ -1,0 +1,24 @@
+SANITIZED COPY
+
+Made by sanitize_for_publication.py on 2026-12-06T10:47:37Z from a private original.
+Identifying values in the text files (.csv .json .txt .log .html .htm .md) were replaced
+by placeholders; the same value has the same placeholder in every file:
+
+  [USER] Windows user name: 1 distinct, 4 replacements
+  [MACHINE] computer name: 1 distinct, 4 replacements
+  [DEVICE_n] device/instance IDs: 3 distinct, 4 replacements
+  [MAC_n] MAC-like strings: 0 distinct, 0 replacements
+  [GUID_n] version-1 GUIDs: 2 distinct, 4 replacements
+  [POWER_SCHEME_n] power scheme GUIDs (the documented Windows plans are kept): 1 distinct, 5 replacements
+  [SID_n] account SIDs: 0 distinct, 0 replacements
+  [SERIAL_n] serial numbers, UUIDs: 0 distinct, 0 replacements
+
+Every number, timing and measured value is untouched.
+
+A second manual pass normalized folder names inside the transcripts and reports
+to this repository's English kit layout (capture, tools, output, timer_kit, the
+run flow). These are path strings only; no number, timing, timestamp or measured
+value was changed. One unrelated background-application process path in
+sweep/energy_idle.html, listed by the powercfg energy report and not part of the
+measurement, was redacted to [REDACTED_APP].
+

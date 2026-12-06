@@ -1,0 +1,2 @@
+protocol_amendment_28-10.md SHA256 a68dc9e9c947c094c23a7fca81c11b4639960128493795969c3cdad63380aae9
+text final 2026-10-28T10:16Z, before any boot of the restarted series

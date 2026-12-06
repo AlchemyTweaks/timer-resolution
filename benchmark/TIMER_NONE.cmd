@@ -1,0 +1,2 @@
+@echo off
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$d = Join-Path '%~dp0' 'LOGS\timer'; New-Item -ItemType Directory -Force -Path $d | Out-Null; $f = Join-Path $d ('timer_NONE_' + (Get-Date -Format 'yyyyMMdd_HHmmss') + '.csv'); Write-Host ''; Write-Host '  ===== TIMER NONE: monitor only, requests nothing =====' -ForegroundColor Cyan; & '%~dp0Hold-TimerResolution.ps1' -MonitorOnly -IntervalMs 200 -LogFile $f; Read-Host '  Enter to close'"

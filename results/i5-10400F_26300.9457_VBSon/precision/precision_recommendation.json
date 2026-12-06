@@ -1,0 +1,143 @@
+{
+  "rule": {
+    "tau": 0.005,
+    "margin_us": 5.0,
+    "min_n": 100,
+    "background_margin_us": 40.0,
+    "deciding_conditions": [
+      "prime95/raw.csv"
+    ]
+  },
+  "conditions": {
+    "prime95/raw.csv": {
+      "background_rate": 0.00239,
+      "background_n": 18000,
+      "edge_hns": 5118,
+      "bistable_hns": [
+        5046,
+        5050,
+        5054,
+        5058,
+        5062,
+        5066,
+        5070,
+        5074,
+        5114
+      ],
+      "always_extra_hns": [
+        5002,
+        5006,
+        5010,
+        5014,
+        5018,
+        5022,
+        5026,
+        5030,
+        5034,
+        5038,
+        5042
+      ],
+      "clean": {
+        "5000": true,
+        "5002": false,
+        "5006": false,
+        "5010": false,
+        "5014": false,
+        "5018": false,
+        "5022": false,
+        "5026": false,
+        "5030": false,
+        "5034": false,
+        "5038": false,
+        "5042": false,
+        "5046": false,
+        "5050": false,
+        "5054": false,
+        "5058": false,
+        "5062": false,
+        "5066": false,
+        "5070": false,
+        "5074": false,
+        "5078": true,
+        "5082": true,
+        "5086": true,
+        "5090": true,
+        "5094": true,
+        "5098": true,
+        "5102": true,
+        "5106": true,
+        "5110": true,
+        "5114": false,
+        "5118": true,
+        "5122": true,
+        "5126": true,
+        "5130": true,
+        "5134": true,
+        "5138": true,
+        "5142": true,
+        "5146": true,
+        "5150": true,
+        "5154": true,
+        "5158": true,
+        "5162": true,
+        "5166": true,
+        "5170": true,
+        "5174": true,
+        "5178": true,
+        "5182": true,
+        "5186": true,
+        "5190": true,
+        "5194": true,
+        "5198": true,
+        "5200": true,
+        "5202": true,
+        "5206": true,
+        "5210": true,
+        "5214": true,
+        "5218": true,
+        "5222": true,
+        "5226": true,
+        "5230": true,
+        "5234": true,
+        "5238": true,
+        "5300": true,
+        "5500": true,
+        "6000": true,
+        "7500": true,
+        "10000": true,
+        "156250": true
+      }
+    }
+  },
+  "problems": [],
+  "edge_worst_hns": 5118,
+  "recommended_granted_hns": 5146,
+  "recommended_request_hns": 5146,
+  "recommended_request_ms": 0.5146,
+  "popular_0.507": {
+    "prime95/raw.csv": {
+      "measured": true,
+      "granted_hns": 5070,
+      "clean": false,
+      "p50_us": 1013.4,
+      "p99_us": 1513.01,
+      "extra_tick_rate": 0.01111
+    }
+  },
+  "finest_0.500": {
+    "prime95/raw.csv": {
+      "measured": false
+    }
+  },
+  "contingency": "REPLACE r5070 with r5146: 0.507 is NOT clean in prime95/raw.csv. Do it in protocol.json and the run flow before the freeze",
+  "community_rule_picks": {
+    "prime95/raw.csv": {
+      "request_hns": 5078,
+      "granted_hns": 5078,
+      "mean_delta_us": 16.21,
+      "sd_us": 23.49
+    }
+  },
+  "grant_moved_during_measurement": [],
+  "input_problems": []
+}

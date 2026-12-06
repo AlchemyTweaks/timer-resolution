@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows Timer Resolution: How It Actually Works | Alchemy Tweaks</title>
+<meta name="description" content="An interactive explanation of how Windows timer resolution works: the clock tick, Sleep() quantization, the Windows 10 2004 rule change, and what the registry keys really do.">
+<style>
+:root{
+  color-scheme: dark;
+  --surface-0:#111110; --surface-1:#1a1a19; --surface-2:#232322; --surface-3:#2e2e2c;
+  --line:#3a3a37; --line-soft:#2a2a28;
+  --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#8a897f;
+  --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+  --bad:#e66767; --good:#199e70; --warn:#c98500;
+  --mono:"Cascadia Mono","Consolas","SF Mono",ui-monospace,monospace;
+  --sans:"Segoe UI","Inter",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box} html,body{margin:0;padding:0}
+body{background:var(--surface-0);color:var(--text-primary);font-family:var(--sans);
+     font-size:15.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px 100px}
+
+header{padding:64px 0 44px;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+       color:var(--series-1);margin:0 0 16px}
+h1{font-size:40px;line-height:1.12;font-weight:600;margin:0 0 20px;letter-spacing:-.022em}
+.sub{font-size:19px;color:var(--text-secondary);max-width:800px;margin:0 0 10px;line-height:1.52}
+.meta{font-family:var(--mono);font-size:11.5px;color:var(--text-muted);margin-top:26px;line-height:1.9}
+
+nav{position:sticky;top:0;z-index:50;background:rgba(17,17,16,.95);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line)}
+nav .in{max-width:1120px;margin:0 auto;padding:0 24px;display:flex;gap:2px;overflow-x:auto}
+nav a{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;
+      color:var(--text-muted);text-decoration:none;padding:14px 13px;white-space:nowrap;
+      border-bottom:2px solid transparent}
+nav a:hover{color:var(--text-primary);background:var(--surface-1)}
+nav a.on{color:var(--series-1);border-bottom-color:var(--series-1)}
+
+section{padding:60px 0;border-bottom:1px solid var(--line-soft)}
+.snum{font-family:var(--mono);font-size:11px;color:var(--series-1);letter-spacing:.2em;margin:0 0 10px}
+h2{font-size:28px;font-weight:600;margin:0 0 14px;letter-spacing:-.012em}
+h3{font-size:17.5px;font-weight:600;margin:36px 0 10px}
+p{color:var(--text-secondary);max-width:820px;margin:0 0 15px}
+p.lead{font-size:17.5px;color:var(--text-primary);line-height:1.5}
+code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:2px 6px;
+     border-radius:3px;color:var(--series-3)}
+a{color:var(--series-1)}
+
+.note{border-left:3px solid var(--series-1);background:var(--surface-1);padding:16px 20px;
+      margin:22px 0;border-radius:0 4px 4px 0;max-width:860px}
+.note p{margin:0;color:var(--text-primary);max-width:none}
+.note p+p{margin-top:10px}
+.note.warn{border-left-color:var(--warn)} .note.bad{border-left-color:var(--bad)}
+.note.good{border-left-color:var(--good)}
+.note .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+           color:var(--text-muted);display:block;margin-bottom:8px}
+blockquote{margin:0;font-style:normal}
+
+.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0 4px}
+.layer{background:var(--surface-1);border:1px solid var(--line);border-radius:5px;padding:20px;
+       cursor:pointer;transition:border-color .15s,background .15s}
+.layer:hover{border-color:var(--text-muted)}
+.layer.on{border-color:var(--series-1);background:var(--surface-2)}
+.layer .lid{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--text-muted);margin-bottom:8px}
+.layer .lq{font-size:19px;font-weight:600;margin-bottom:7px}
+.layer.on .lq{color:var(--series-1)}
+.layer .lhw{font-size:13.5px;color:var(--text-secondary);min-height:46px}
+#ld{background:var(--surface-1);border:1px solid var(--line);border-radius:5px;padding:22px;min-height:150px}
+#ld h4{margin:0 0 10px;font-size:14px;color:var(--series-1);font-family:var(--mono);letter-spacing:.06em}
+#ld p{margin:0 0 10px;font-size:14.5px} #ld p:last-child{margin:0}
+
+.ctl{display:flex;flex-wrap:wrap;gap:26px;align-items:center;background:var(--surface-1);
+     border:1px solid var(--line);border-radius:5px;padding:16px 20px;margin:22px 0}
+.ctl label{font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+           color:var(--text-muted);display:block;margin-bottom:7px}
+.ctl .grp{flex:1;min-width:240px}
+input[type=range]{width:100%;accent-color:var(--series-1);height:22px}
+.val{font-family:var(--mono);font-size:20px;color:var(--series-1);font-weight:600}
+.val small{font-size:12px;color:var(--text-muted);font-weight:400}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:18px 0 0}
+.stat{background:var(--surface-1);border:1px solid var(--line);border-radius:5px;padding:14px 16px}
+.stat .sl{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+          color:var(--text-muted);margin-bottom:7px}
+.stat .sv{font-family:var(--mono);font-size:22px;font-weight:600;line-height:1.1}
+.stat .su{font-size:11.5px;color:var(--text-muted);font-family:var(--mono);margin-top:3px}
+.stat.hi .sv{color:var(--series-2)} .stat.ok .sv{color:var(--series-3)}
+
+svg{display:block;max-width:100%}
+.chart{background:var(--surface-1);border:1px solid var(--line);border-radius:5px;padding:20px;
+       margin:22px 0;position:relative}
+.chart .ct{font-size:15px;font-weight:600;margin:0 0 4px}
+.chart .cs{font-size:13px;color:var(--text-muted);margin:0 0 16px}
+.leg{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line-soft)}
+.leg .li{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-secondary);font-family:var(--mono)}
+.leg .sw{width:14px;height:3px;border-radius:2px;flex:none}
+.leg .sw.dot{width:10px;height:10px;border-radius:50%}
+.tip{position:absolute;pointer-events:none;background:var(--surface-3);border:1px solid var(--line);
+     border-radius:4px;padding:8px 11px;font-family:var(--mono);font-size:11.5px;color:var(--text-primary);
+     opacity:0;transition:opacity .1s;white-space:nowrap;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.tip .k{color:var(--text-muted)}
+
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:13.5px}
+th{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;
+   color:var(--text-muted);padding:10px 12px;border-bottom:1px solid var(--line);font-weight:500}
+td{padding:11px 12px;border-bottom:1px solid var(--line-soft);color:var(--text-secondary);vertical-align:top}
+td strong{color:var(--text-primary)} tr:hover td{background:var(--surface-1)}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:3px 8px;border-radius:3px;
+     white-space:nowrap;display:inline-block;font-weight:500}
+.t-y{background:rgba(25,158,112,.16);color:#4cc79a;border:1px solid rgba(25,158,112,.35)}
+.t-n{background:rgba(230,103,103,.15);color:#e88b8b;border:1px solid rgba(230,103,103,.35)}
+.t-u{background:rgba(201,133,0,.15);color:#dda52e;border:1px solid rgba(201,133,0,.35)}
+.t1{background:rgba(57,135,229,.15);color:#6fa9ec;border:1px solid rgba(57,135,229,.35)}
+
+pre{background:var(--surface-1);border:1px solid var(--line);border-radius:5px;padding:16px 18px;
+    overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.7;color:var(--text-secondary);
+    margin:18px 0;max-width:860px}
+pre .c{color:var(--text-muted)}
+
+footer{padding:44px 0 0;color:var(--text-muted);font-size:12.5px;line-height:1.9}
+.srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:6px 26px;margin-top:14px;
+      font-family:var(--mono);font-size:11.5px}
+.srcs a{color:var(--text-secondary);text-decoration:none}
+.srcs a:hover{color:var(--series-1)}
+@media(max-width:860px){.layers{grid-template-columns:1fr}h1{font-size:31px}}
+#ldAll{display:none}
+ol{color:var(--text-secondary);max-width:820px;padding-left:22px} ol li{margin:0 0 8px}
+@media print{
+  :root{color-scheme:light;
+    --surface-0:#ffffff; --surface-1:#f5f5f3; --surface-2:#ececea; --surface-3:#e2e2df;
+    --line:#c4c3bd; --line-soft:#dddcd6;
+    --text-primary:#111111; --text-secondary:#2f2f2c; --text-muted:#5f5e58;
+    --series-1:#1f63b8; --series-2:#b5461a; --series-3:#0f7a55; --series-4:#8a5a00;
+    --bad:#b83a3a; --good:#0f7a55; --warn:#8a5a00}
+  @page{margin:16mm 14mm}
+  html,body{background:#ffffff !important;color:#111111}
+  body{font-size:11pt;line-height:1.5}
+  nav,.ctl,.tip{display:none !important}
+  .wrap{max-width:none;padding:0}
+  header{padding:0 0 18px}
+  section{padding:22px 0;break-inside:auto}
+  h2,h3,.snum{break-after:avoid}
+  .note,.chart,.stat,pre,blockquote,tr,.layer{break-inside:avoid}
+  .layer{cursor:default}
+  .layer.on{border-color:var(--line);background:var(--surface-1)}
+  .layer.on .lq{color:var(--text-primary)}
+  #ld{display:none}
+  #ldAll{display:block;background:var(--surface-1);border:1px solid var(--line);border-radius:5px;padding:16px 18px}
+  #ldAll h4{margin:12px 0 6px;font-size:12px;color:var(--series-1);font-family:var(--mono);letter-spacing:.06em}
+  #ldAll h4:first-child{margin-top:0}
+  #ldAll p{margin:0 0 8px;font-size:10.5pt}
+  pre{white-space:pre-wrap;word-break:break-word}
+  tr:hover td{background:none}
+  .meta span[style]{color:var(--text-secondary) !important}
+  .t-y{background:#e3f3ec;color:#0f6b4b;border-color:#9fd3bd}
+  .t-n{background:#f8e5e5;color:#9c2f2f;border-color:#e2a9a9}
+  .t-u{background:#f6edd9;color:#7a5000;border-color:#dcc189}
+  .t1{background:#e3edf9;color:#1f55a0;border-color:#a9c4e8}
+  svg text[fill="#ffffff"]{fill:#111111}
+  svg text[fill="#c3c2b7"]{fill:#2f2f2c}
+  svg text[fill="#8a897f"]{fill:#5f5e58}
+  svg text[fill="#4cc79a"]{fill:#0f6b4b}
+  svg text[fill="#e88b8b"]{fill:#9c2f2f}
+  svg [stroke="#2a2a28"]{stroke:#dddcd6}
+  svg [stroke="#3a3a37"]{stroke:#c4c3bd}
+  svg [stroke="#1a1a19"]{stroke:#ffffff}
+  svg [fill="rgba(255,255,255,.03)"]{fill:#f5f5f3}
+  .srcs{display:block}
+  .srcs a{display:block;color:var(--text-secondary)}
+  .srcs a[href^="http"]::after{content:"  " attr(href);color:var(--text-muted);word-break:break-all}
+}
+  .src{font-size:.82em;opacity:.7;font-style:normal;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<nav><div class="in">
+  <a href="#layers" class="on">01 · Three layers</a>
+  <a href="#what">02 · What it is</a>
+  <a href="#tick">03 · The tick</a>
+  <a href="#granted">04 · Requested vs granted</a>
+  <a href="#lattice">05 · Below half a millisecond</a>
+  <a href="#rule">06 · The 2004 change</a>
+  <a href="#registry">07 · The registry keys</a>
+  <a href="#cost">08 · The cost</a>
+  <a href="#check">09 · Check your system</a>
+  <a href="#open">10 · Still open</a>
+</div></nav>
+
+<div class="wrap">
+
+<header>
+  <p class="brand">Alchemy Tweaks</p>
+  <h1>Windows Timer Resolution</h1>
+  <p class="sub">An interactive reference for the mechanisms covered in the video: the system clock tick, why <code>Sleep()</code> overshoots, what changed in Windows 10 version 2004, and what the registry keys actually do.</p>
+  <p class="meta">
+    Every claim on this page is sourced. Evidence tiers are marked:<br>
+    <span style="color:#6fa9ec">T1</span> official Microsoft documentation, vendor specification, or first-party data ·
+    <span style="color:#c3c2b7">T2</span> named author with a verifiable method ·
+    <span style="color:#8a897f">T3</span> community report<br>
+    Where something is genuinely unknown, this page says so instead of guessing.
+  </p>
+</header>
+
+<!-- 01 -->
+<section id="layers">
+  <p class="snum">01</p>
+  <h2>Three separate things that get confused</h2>
+  <p class="lead">HPET, timer resolution, dynamic tick, BCD flags: nearly every argument about this topic comes from mixing up three different questions. Select a layer.</p>
+
+  <div class="layers">
+    <div class="layer on" data-l="a">
+      <div class="lid">LAYER A · TIME SOURCE</div>
+      <div class="lq">What time is it?</div>
+      <div class="lhw">A free-running counter you <em>read</em>. The invariant TSC where Windows finds it suitable at boot; a platform counter (HPET or ACPI PM) where it does not; on Arm, a platform counter or the Arm Generic Timer system counter.</div>
+    </div>
+    <div class="layer" data-l="b">
+      <div class="lid">LAYER B · INTERRUPT SOURCE</div>
+      <div class="lq">When do I get interrupted?</div>
+      <div class="lhw">A device that <em>fires</em> an interrupt at a programmed deadline. The Local APIC timer, per core, since Windows 8.</div>
+    </div>
+    <div class="layer" data-l="c">
+      <div class="lid">LAYER C · RESOLUTION</div>
+      <div class="lq">How often?</div>
+      <div class="lhw">Not hardware at all: a software interval in 100 ns units, between roughly 0.5 ms and 15.625 ms.</div>
+    </div>
+  </div>
+  <div id="ld"></div>
+  <div id="ldAll"></div>
+
+  <div class="note">
+    <span class="lab">Microsoft · timeBeginPeriod documentation · T1</span>
+    <blockquote><p>“Setting a higher resolution <strong>does not improve the accuracy of the high-resolution performance counter</strong>.”</p></blockquote>
+  </div>
+  <p>Layer C does not affect Layer A: Microsoft states it directly. And nothing in the documented model makes Layer A limit Layer C either: every candidate clock source has tick granularity three to four orders of magnitude finer than 0.5 ms. The HPET specification sets a 10 MHz minimum (100 ns per tick); the ACPI PM timer runs at 3.579545 MHz (279 ns).</p>
+  <div class="note warn">
+    <span class="lab">Stated precisely</span>
+    <p>The 0.5 ms floor is therefore <strong>not a hardware limit</strong>. Microsoft has never explained where it comes from. The kernel code answers it: in the two builds we disassembled (Windows 10 19045.6466 and Windows 11 26100.8737), both ends of Microsoft's documented range, 5000 and 156250 units, are literal constants in one kernel routine, <code>KiSetupTimeIncrement</code>. A live kernel dump of the machine used for the video (Windows 11 build 26300.9457) reads the same two values.</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="what">
+  <p class="snum">02</p>
+  <h2>What timer resolution actually is</h2>
+  <p class="lead">It is the interval at which the system clock interrupt fires. Every tick, the kernel updates system time, charges thread quantum, and checks which timers have expired.</p>
+
+  <table>
+    <thead><tr><th style="width:180px">API</th><th style="width:130px">Units</th><th style="width:110px">Floor</th><th>Documented?</th></tr></thead>
+    <tbody>
+      <tr><td><code>timeBeginPeriod</code><br><code>timeEndPeriod</code></td><td>whole milliseconds</td><td>1 ms</td><td><span class="tag t1">T1</span> but the page is marked legacy, superseded by MMCSS. It <strong>cannot express 0.5 ms.</strong></td></tr>
+      <tr><td><code>NtSetTimerResolution</code></td><td>100 ns units</td><td>5000 = 0.5 ms</td><td>Undocumented by Microsoft. This is what every “0.5 ms” tool actually calls.</td></tr>
+      <tr><td><code>ExSetTimerResolution</code></td><td>100 ns units</td><td>doc says ≈10 000 (1 ms)</td><td><span class="tag t1">T1</span> kernel-mode. The stated floor is older than observed behaviour.</td></tr>
+      <tr><td><code>CreateWaitableTimerExW</code><br><code>CREATE_WAITABLE_TIMER_HIGH_RESOLUTION</code></td><td></td><td></td><td><span class="tag t1">T1</span> Windows 10 1803+. Sub-millisecond precision <strong>without holding the tick raised permanently.</strong></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Typical values and why they are not constants</h3>
+  <table>
+    <thead><tr><th style="width:280px">Quantity</th><th style="width:200px">Common value</th><th>Reported variation</th></tr></thead>
+    <tbody>
+      <tr><td>Coarsest (default) interval</td><td><strong>156250</strong> = 15.625 ms = 64 Hz</td><td><code>156001</code> in a Microsoft blog post; <code>100144</code> (≈10.01 ms) on some platforms</td></tr>
+      <tr><td>Finest interval</td><td><strong>5000</strong> = 0.5 ms = 2000 Hz</td><td><code>10000</code> (1 ms) or ≈<code>9766</code> on older platforms</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <span class="lab">A naming trap worth knowing</span>
+    <p>The two API families label the same two numbers in opposite directions. <code>NtQueryTimerResolution</code> calls 156250 the <em>Minimum</em> and 5000 the <em>Maximum</em>. <code>ExQueryTimerResolution</code> calls those same numbers <em>Maximum</em> and <em>Minimum</em>. This is a common source of incorrect explanations.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">A trap for developers</span>
+    <p><code>KeQueryTimeIncrement</code> is fixed at boot and keeps returning 15.625 ms even while the clock is running at 2000 Hz. Microsoft documents this: <em>“The time increment does not change while the computer is running.”</em> Code that reads it to learn the current tick rate gets the wrong answer by design.</p>
+  </div>
+</section>
+
+<!-- 03 -->
+<section id="tick">
+  <p class="snum">03</p>
+  <h2>The tick, and why <code>Sleep()</code> overshoots</h2>
+  <p class="lead">A sleeping thread is made ready at a clock tick, not at the moment you asked for. Under periodic-tick conditions that means <code>Sleep(N)</code> returns at the first tick strictly after N milliseconds have elapsed: a wait never ends early, so a tick that lands exactly on the deadline is one tick too soon. Move the slider.</p>
+
+  <div class="ctl">
+    <div class="grp">
+      <label for="rS">Granted resolution R, what the kernel actually gave you</label>
+      <input type="range" id="rS" min="4900" max="5400" step="1" value="4992">
+    </div>
+    <div><label>Granted</label><div class="val"><span id="rV">0.4992</span> <small>ms</small></div></div>
+    <div><label>Requested</label><div class="val" style="color:var(--text-secondary)">0.5000 <small>ms</small></div></div>
+  </div>
+
+  <div class="chart">
+    <p class="ct">Clock ticks against a <code>Sleep(1)</code> call</p>
+    <p class="cs">The thread wakes at the first tick past the 1 ms deadline, never exactly at 1 ms.</p>
+    <svg id="tSvg" viewBox="0 0 1060 190" role="img" aria-label="Timeline of clock ticks showing where a Sleep(1) call actually wakes"></svg>
+    <div class="leg">
+      <div class="li"><span class="sw" style="background:var(--text-muted)"></span>clock tick</div>
+      <div class="li"><span class="sw" style="background:var(--series-1)"></span>requested deadline</div>
+      <div class="li"><span class="sw" style="background:var(--series-2)"></span>actual wake</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="sl">Ticks needed</div><div class="sv" id="oT">3</div><div class="su">floor(1 ms ÷ R) + 1</div></div>
+    <div class="stat"><div class="sl">Actual elapsed</div><div class="sv" id="oA">1.4976</div><div class="su">ms</div></div>
+    <div class="stat hi" id="sO"><div class="sl">Overshoot</div><div class="sv" id="oO">497.6</div><div class="su">microseconds</div></div>
+    <div class="stat"><div class="sl">Interrupt rate</div><div class="sv" id="oR">2003</div><div class="su">interrupts / second</div></div>
+  </div>
+
+  <div class="note bat" style="border-left-color:var(--warn)">
+    <span class="lab">What this model is, and is not</span>
+    <p>This is an <strong>illustrative quantization model</strong>, valid under periodic-tick assumptions. It reproduces published <code>Sleep(1)</code> measurements to within roughly 1 microsecond, which is strong evidence that quantization explains most of the effect.</p>
+    <p>It is <strong>not</strong> a complete description of the Windows wake-up path. The real interval also contains the caller's phase against the tick grid, the cost of the timing calls themselves, and scheduler dispatch delay, and those cannot be separated from published means alone.</p>
+    <p>On the machine used for the video (Windows 11 build 26300.9457, VBS on, Prime95 running) every measured point on the two-tick branch lies on the line <em>overshoot = 2R &minus; 1 ms</em> within 1 microsecond, but the step sits near R = 0.5052 ms (an interpolated centre) rather than at 0.5000: a thread there needs about 10 microseconds from the tick to its next call, against about 1 microsecond on valleyofdoom's machine. Why it is ten times larger here is not established; the hypervisor is a hypothesis we have not tested yet.</p>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="granted">
+  <p class="snum">04</p>
+  <h2>Requested is not granted</h2>
+  <p class="lead">This is the single most under-reported fact in the topic. You ask for a resolution; the kernel quantizes it and returns something else. That returned value is the one that determines behaviour.</p>
+
+  <div class="note good">
+    <span class="lab">Independently measured · T2</span>
+    <p>A published dataset of 1001 consecutive requests from 5000 to 6000 (0.5 ms to 0.6 ms in 100 ns units) shows the mapping is <strong>discrete, platform-specific and not even monotonic</strong>: requests 5000 through 5013 all return <strong>4960</strong>; above that the grants walk up through the remaining nineteen lattice points to 5973; and request 5989 returns 5013 while both 5988 and 5990 return 5973.</p>
+  </div>
+
+  <p>This is why a request for exactly 0.5000 ms can behave worse than a request for 0.507 ms. On a second published machine (valleyofdoom's research notes), a 0.5000 ms request was granted <strong>0.4992 ms</strong>. Two ticks come to 0.9984 ms, 1.6 microseconds short of one millisecond, which forces a whole third tick. Being granted exactly 0.5000 ms does not avoid it: two ticks then end exactly at 1 ms, which is still not past the deadline. On the machine used for the video, where 0.5000 ms is granted exactly, a <code>Sleep(1)</code> called right after a tick took 1.50 ms in at least 99.6% of samples at every value from 0.500 to 0.5038 ms.</p>
+
+  <div class="chart">
+    <p class="ct">Sleep(1) overshoot against granted resolution</p>
+    <p class="cs">Hover for values. The step is where the tick count changes from three to two.</p>
+    <svg id="cSvg" viewBox="0 0 1060 380" role="img" aria-label="Step plot of Sleep(1) overshoot against granted timer resolution"></svg>
+    <div class="tip" id="cTip"></div>
+    <div class="leg">
+      <div class="li"><span class="sw" style="background:var(--series-2)"></span>three-tick branch</div>
+      <div class="li"><span class="sw" style="background:var(--series-1)"></span>two-tick branch</div>
+      <div class="li"><span class="sw dot" style="background:var(--bad)"></span>branch boundary, unstable</div>
+    </div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Why the boundary is the worst place to be</span>
+    <p>Right at the step, the tick count flips from run to run. In the published data those points show a standard deviation around <strong>0.114 ms against roughly 0.001 ms everywhere else</strong>, a hundredfold increase, while their <em>average</em> looks excellent. Choosing a value by average alone leads directly onto that edge.</p>
+    <p>Our own sweep shows how wide the edge is. With Prime95 on every thread the step is centred near 0.5052 ms, where about half the samples take a third tick (interpolated between 0.5050 ms, 60%, and 0.5054 ms, 30%), and the popular 0.507 ms still took one in 1.1% of 900 aligned samples (99th percentile 1.513 ms). From about 0.5078 ms the third-tick rate falls to the 0.2% background that Prime95 itself causes. A rule written down before the sweep (the edge is where every larger value is clean, 0.5118 ms here because 0.5114 ms, at 0.89%, was not; then the first measured value at least 5 microseconds of <code>Sleep(1)</code> margin above it) picked 0.5146 ms, which took no third tick in 900 samples. That number reflects this machine's wake-up time under that load, not a property of the clock: <strong>do not copy it</strong>.</p>
+  </div>
+
+  <h3>The same resolution at different targets</h3>
+  <p>Overshoot in microseconds, for four candidate granted values against four sleep durations:</p>
+  <div class="chart">
+    <svg id="gSvg" viewBox="0 0 1060 390" role="img" aria-label="Grouped bar chart of sleep overshoot at four targets for four granted resolutions"></svg>
+    <div class="tip" id="gTip"></div>
+    <div class="leg">
+      <div class="li"><span class="sw" style="background:var(--series-1)"></span>R = 0.4992 ms</div>
+      <div class="li"><span class="sw" style="background:var(--series-2)"></span>R = 0.5068 ms</div>
+      <div class="li"><span class="sw" style="background:var(--series-3)"></span>R = 0.5000 ms</div>
+      <div class="li"><span class="sw" style="background:var(--series-4)"></span>R = 0.5120 ms</div>
+    </div>
+  </div>
+
+  <div class="note">
+    <span class="lab">The consequence</span>
+    <p>The value that minimises a 1 ms sleep does not minimise the others. Tuning to one sleep duration mis-tunes the rest, and a naive <code>Sleep(frame_interval)</code> is not how modern engines pace frames anyway. The chart above illustrates the arithmetic, not real game behaviour.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Direction of effect</span>
+    <p>Moving from 0.4992 ms to 0.5068 ms is <strong>30 fewer clock interrupts per second, a 1.5% coarser tick</strong>, not a finer one. Nothing about scheduler responsiveness or interrupt servicing improves; the sleep figure changes because of phase alignment.</p>
+  </div>
+</section>
+
+
+<!-- 05 -->
+<section id="lattice">
+  <p class="snum">05</p>
+  <h2>Below half a millisecond</h2>
+  <p class="lead">People post screenshots showing 0.4960 ms, 0.4959 ms, 0.4882 ms, values under the 0.5 ms floor everyone quotes. Those screenshots are usually real. What they show is not what people think it is.</p>
+
+  <h3>The floor limits the request, not the answer</h3>
+  <p>Two different quantities get called "the limit":</p>
+  <table>
+    <thead><tr><th>Quantity</th><th>What it is</th><th>Typical value</th></tr></thead>
+    <tbody>
+      <tr><td><code>KeMinimumIncrement</code></td><td>The finest interval you are <strong>allowed to request</strong>. Requests below it are clamped: on the machine used for the video, all ten requests tried from 1 to 4999 units came back as 5000.</td><td>5000 units = 0.5 ms</td></tr>
+      <tr><td>Granted resolution</td><td>What the kernel <strong>actually programs</strong>, after snapping to whatever the platform timer can express.</td><td>a multiple of the fitted lattice quantum</td></tr>
+    </tbody>
+  </table>
+  <p>The clamp applies to the first. The lattice the second is drawn from is a property of the platform, recoverable only as an interval by fitting, and <strong>nothing requires it to contain 0.5 ms</strong>. Calling that interval "the hardware tick" is a claim this page does not make: no requested/granted log observes hardware.</p>
+
+  <div class="note good">
+    <span class="lab">Worked from a published dataset · T2</span>
+    <p>In the 1001-request dataset from section 04 there are only <strong>twenty distinct granted values</strong> across the entire sweep. All twenty are whole multiples of a <strong>fitted</strong> tick period of about <strong>5.3333 microseconds</strong> (roughly 187.5 kHz), the value that reproduces the data to four significant figures, not a measured hardware constant:</p>
+    <p style="font-family:var(--mono);font-size:13px;margin-top:12px">granted(n) = floor(n &times; 5.3333 &micro;s), &nbsp; n = 93 &hellip; 112</p>
+    <p>Twenty out of twenty reproduced exactly, with one parameter.</p>
+  </div>
+
+  <div class="chart">
+    <p class="ct">The lattice, every value the machine can actually give</p>
+    <p class="cs">Hover a point. The dashed line is 0.5000 ms, the value everybody asks for. On that machine nothing sits on it.</p>
+    <svg id="lSvg" viewBox="0 0 1060 320" role="img" aria-label="Number line of the twenty grantable timer resolutions, showing that 0.5000 ms is not among them"></svg>
+    <div class="tip" id="lTip"></div>
+    <div class="leg">
+      <div class="li"><span class="sw" style="background:var(--series-1)"></span>grantable value</div>
+      <div class="li"><span class="sw dot" style="background:var(--bad)"></span>tick 93, 0.4960 ms, below the request floor</div>
+    </div>
+  </div>
+
+  <div class="note">
+    <span class="lab">What the screenshot actually shows</span>
+    <p>Tick 93 is 496.0 microseconds. Tick 94 is 501.3. <strong>There is nothing at 500.0</strong>: that machine cannot express half a millisecond at all. Asked for the closest thing to 0.5 ms, the kernel returned tick 93, which happens to fall below it.</p>
+    <p>So 0.4960 ms is not an achievement, a bypass, or a bug. It is a rounding outcome. No tool <em>achieved</em> it, the kernel did, and nothing a user-mode tool does changes which lattice points exist.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Do not copy the number</span>
+    <p>5.3333 microseconds is the tick period fitted to that machine. Yours will differ, so your lattice will differ, and the value you land on will differ. This is also why the community reports a scatter, 0.4960, 0.4959, 0.4882, rather than one number. <strong>Measure your own; do not adopt someone else's.</strong></p>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Measured on the machine used for the video · raw files in the repository</span>
+    <p>Intel i5-10400F, Windows 11 26H2 build 26300.9457, VBS on. A live kernel dump shows the counter behind the clock timer running at <strong>10 MHz</strong>, so one step of the lattice is 100 ns and 0.5000 ms <em>is</em> on it: a sweep of every request from 5000 to 6000 units came back exactly as requested, 1001 of 1001. The same granting rule holds; only the constant changed.</p>
+    <p>Whether the 10 MHz comes from the hypervisor that VBS loads is not established; with the hypervisor still on, it is an inference, not a finding.</p>
+  </div>
+
+  <h3>What the tools do</h3>
+  <p>Every popular timer utility, <code>SetTimerResolution</code>, <code>ZwTimerResolution</code>, and the packages built on them, calls one of two functions and then prints the value that came back:</p>
+  <table>
+    <thead><tr><th>What people believe</th><th>What the code does</th></tr></thead>
+    <tbody>
+      <tr><td>The tool reaches below the 0.5 ms floor</td><td>It imports two functions from <code>ntdll</code>. No driver, no elevation, no kernel patch. From user mode the <code>Zw</code> and <code>Nt</code> forms are the same system call.</td></tr>
+      <tr><td>Typing a smaller number sets a smaller value</td><td>Several tools perform <strong>no validation at all</strong>: whatever you type goes to the kernel. The kernel clamps it. The tool then prints the clamped, snapped result, sometimes labelled "set correctly" either way.</td></tr>
+      <tr><td>The displayed value is what you asked for</td><td>It is the function's <em>output</em> parameter, not what you typed, so the tools are not echoing your input. But that parameter is not a reliable readout of the grant either: on the machine used for the video it reported 5000 for 87 of 1001 requests that the kernel actually granted as asked. Read the value back with <code>NtQueryTimerResolution</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note bad">
+    <span class="lab">Why 48 of those points do not fit</span>
+    <p>48 of those 1001 samples (4.8%) fall back to one lattice value. A process <em>holding</em> a request at that value cannot explain it: the system resolution is the finest request across all running processes, so a held request would have affected 934 of the 1001, not 48. The exceptions are roughly periodic, about one every fifteen requests, which points at something transient rather than something held. A race between setting and querying would look similar. <strong>Neither is proven, and no published analysis of this dataset excludes these points.</strong></p>
+  </div>
+
+
+  <h3>"But a tool can go to 0.060 ms at the kernel level"</h3>
+  <p>This claim circulates. It is worth answering carefully, because the answer is more interesting than a flat denial.</p>
+
+  <div class="note good">
+    <span class="lab">Microsoft states the range &middot; T1</span>
+    <p>Four Microsoft reference pages state the range. Two of them say the system clock tick is <em>"typically in the range of <strong>500 microseconds to 15.625 milliseconds</strong>, depending on the hardware platform"</em>; the other two give the same range as 0.5 milliseconds to 15.625 milliseconds.</p>
+    <p>0.060 ms is 8.3&times; below the bottom of that range, and would mean roughly <strong>16,667 clock interrupts per second</strong>, 260&times; the default rate.</p>
+  </div>
+
+  <table>
+    <thead><tr><th>Proposed route</th><th>What actually happens</th></tr></thead>
+    <tbody>
+      <tr><td><code>NtSetTimerResolution</code> / <code>ExSetTimerResolution</code></td><td>Clamped. Microsoft: <em>"the routine uses the smallest resolution the system can support, and returns that value."</em></td></tr>
+      <tr><td>High-resolution kernel timers</td><td>Microsoft: accuracy is <em>"limited only by the maximum supported resolution of the system clock."</em> They drive the clock to its limit; they do not escape it.</td></tr>
+      <tr><td>High-resolution waitable timers</td><td>Documented for delays <em>"on the order of a few milliseconds"</em>; measured granularity snaps to the same 0.5 ms.</td></tr>
+      <tr><td>Timer coalescing</td><td>Exists to make timers <em>coarser</em> for power. Points the opposite way.</td></tr>
+      <tr><td><strong>A driver calling <code>KeSetTimeIncrement</code></strong></td><td>The strongest-sounding one, because the name is real. In the Windows Server 2003 kernel source that Microsoft released for research (the WRK) it does <code>KeMinimumIncrement = max(MinimumIncrement, 10 * 1000)</code>: <strong>it applies the floor itself</strong>, and it touches no hardware, only a handful of kernel variables. In current kernels it does not exist at all: neither of the two builds we disassembled (19045.6466 and 26100.8737) has a symbol or an export of that name. There the floor is the constant 5000 set by <code>KiSetupTimeIncrement</code>, the only routine that writes <code>KeMinimumIncrement</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note warn">
+    <span class="lab">Where a number like 0.060 comes from</span>
+    <p>One widely used timer utility bundles a sweep tool whose output parser takes the first decimal number on every line, including the lines of the summary block the command prints at the end. The standard-deviation line is swallowed as if it were a sample. Because its "1% low" routine returns the single smallest value when the sample count is under 100, <strong>the column labelled "1% low" ends up containing the standard deviation.</strong></p>
+    <p>Run that parser against the tool's own published example and the column reads <strong>0.0014</strong> where the real figure is 1.0083. A standard deviation of 0.06 ms is entirely ordinary on a busier system, and it would appear, in a timer tool's results table, as <code>0.0600</code>.</p>
+    <p>That is a demonstrated way to see this number. It is not proof of what any particular person did.</p>
+  </div>
+
+  <div class="note">
+    <span class="lab">The honest summary</span>
+    <p>There is no hidden switch. But values <em>slightly</em> below 0.5 ms are real, for the reason above this section: they are lattice points, not achievements. The two facts are often confused with each other, and confusing them is what keeps the myth alive.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Still unknown</span>
+    <p>The 0.4960 family is fully explained above. <strong>0.4882 ms is only half explained.</strong> The arithmetic is exact, ten million divided by 2048 hertz gives 4882.8, and 2048 Hz is a rate of the kind older real-time clocks produce. But no sweep from such a machine has been found, so the attribution is a strong indication rather than proof. No platform has been verified to report a <code>KeMinimumIncrement</code> below 5000.</p>
+  </div>
+</section>
+
+<!-- 06 -->
+<section id="rule">
+  <p class="snum">06</p>
+  <h2>What changed in Windows 10 version 2004</h2>
+
+  <div class="note">
+    <span class="lab">Microsoft · timeBeginPeriod documentation · T1</span>
+    <blockquote><p>“Prior to Windows 10, version 2004, this function affects a global Windows setting… <strong>Starting with Windows 10, version 2004, this function no longer affects global timer resolution. For processes which call this function, Windows uses the lowest value (that is, highest resolution) requested by any process. For processes which have not called this function, Windows does not guarantee a higher resolution than the default system resolution.</strong>”</p></blockquote>
+  </div>
+
+  <p class="lead">Read that carefully, because both sides of the usual argument get it wrong.</p>
+
+  <div class="chart">
+    <p class="ct">Before and after, what moved and what did not</p>
+    <p class="cs">The hardware interrupt rate is unchanged. Only who benefits became conditional.</p>
+    <svg id="rSvg" viewBox="0 0 1060 300" role="img" aria-label="Diagram comparing pre-2004 global timer resolution behaviour to post-2004 per-process behaviour"></svg>
+    <div class="leg">
+      <div class="li"><span class="sw dot" style="background:var(--series-1)"></span>process that calls timeBeginPeriod</div>
+      <div class="li"><span class="sw dot" style="background:var(--text-muted)"></span>process that never calls it</div>
+      <div class="li"><span class="sw" style="background:var(--series-2)"></span>hardware clock interrupt, global in both eras</div>
+    </div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Correction 1 · measured · T2</span>
+    <p>“<strong>timeBeginPeriod still sets the global timer interrupt interval, on all versions of Window</strong>.” <span style="color:var(--text-muted)">(the missing letter is in the original)</span></p>
+    <p>The 2004 change is a <em>scheduler</em> change, not a change to the interrupt hardware. The clock still runs faster system-wide, which means the power and interrupt cost is paid whether or not anything benefits.</p>
+  </div>
+
+  <div class="note good">
+    <span class="lab">Correction 2 · the part the sceptics miss · T1</span>
+    <p>A process that <em>does</em> call <code>timeBeginPeriod</code> receives <strong>the lowest value requested by any process on the system</strong>. So a resident 0.5 ms tool genuinely does improve an opted-in application's granularity beyond what it asked for, with no registry key involved.</p>
+    <p>“It does nothing” is as wrong as “it fixes everything.”</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">Measured on the machine used for the video · the other half</span>
+    <p>A process that asks for nothing gets nothing. The community's own benchmark script measures with a helper program that requests no resolution itself. On our Windows 11 machine, without the <code>GlobalTimerResolutionRequests</code> value set and with Prime95 running, it read about <strong>14.4 ms at every value from 0.500 to 0.798 ms</strong> (150 values, median 14.38 ms): a flat line. The script sets each value through a separate resolution tool, and the measuring process did not receive it. The same run with the registry value set: <strong>[pending]</strong>.</p>
+  </div>
+
+  <h3>Windows 11 adds an occlusion rule</h3>
+  <div class="note">
+    <span class="lab">Microsoft · T1</span>
+    <blockquote><p>“Starting with Windows 11, if a window-owning process becomes fully occluded, minimized, or otherwise invisible or inaudible to the end user, Windows does not guarantee a higher resolution than the default system resolution.” <span class="src">timeBeginPeriod</span></p></blockquote>
+  <p class="warn"><strong>Microsoft documents this policy twice, with different logic, and the two pages do not agree.</strong> The sentence above joins its conditions with <em>or</em> throughout and uses a definite verb. The page it defers to states a conjunction and hedges the verb:</p>
+    <blockquote><p>“By default in Windows 11 if a window owning process becomes fully occluded, minimized, or otherwise non-visible to the end user, <strong>and non-audible</strong>, Windows <strong>may</strong> automatically ignore the timer resolution request and thus does not guarantee a higher resolution than the default system resolution.” <span class="src">SetProcessInformation</span></p></blockquote>
+  <p>The difference is not cosmetic. Under the first wording an audible but occluded process is covered; under the second it is not, because it fails the <em>and non-audible</em> conjunct. Under the first the outcome is stated; under the second it is permitted. <strong>This page quotes both, because quoting either alone misrepresents the documented policy.</strong> Which one the kernel actually implements is an open question here, and it is a reportable documentation defect.</p>
+  </div>
+  <p>This is live and has had shipping consequences: a Chrome casting audio defect traced to occluded windows losing timer resolution was jointly fixed by Microsoft and Google in early 2025. Applications that need to opt out use <code>SetProcessInformation</code> with <code>PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION</code>. That is the supported mechanism.</p>
+
+  <h3 id="optout">Per-process control exists, but only as an opt-out</h3>
+  <p>A process can be excluded so that its own requests are ignored. There is no documented way to give one process a finer timer than the finest one any process has requested.</p>
+  <div class="note">
+    <span class="lab">Microsoft · SetProcessInformation, Remarks · T1</span>
+    <blockquote><p>“When a process opts into enabling <code>PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION</code>, any current timer resolution requests made by the process will be ignored. Timers belonging to the process are no longer guaranteed to expire with higher timer resolution, which can improve power efficiency. After explicitly disabling <code>PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION</code>, the system remembers and honors any previous timer resolution request by the process.”</p></blockquote>
+  </div>
+  <p>The same page's timer-resolution example shows three states, not two. <code>ControlMask</code> selects the mechanism the caller takes over; <code>StateMask</code> says whether it is on. The middle row is not the same as doing nothing: it is the documented way for an application to keep its requests honoured when the automatic Windows 11 policy would otherwise apply.</p>
+  <table>
+    <thead><tr><th>ControlMask</th><th>StateMask</th><th>Meaning, in the words of Microsoft's example</th></tr></thead>
+    <tbody>
+      <tr><td><code>IGNORE_TIMER_RESOLUTION</code></td><td><code>IGNORE_TIMER_RESOLUTION</code></td><td>“Ignore Timer Resolution Requests”</td></tr>
+      <tr><td><code>IGNORE_TIMER_RESOLUTION</code></td><td><code>0</code></td><td>“Always honor Timer Resolution Requests”</td></tr>
+      <tr><td><code>0</code></td><td><code>0</code></td><td>“Let system manage all power throttling”</td></tr>
+    </tbody>
+  </table>
+  <p>The flag is described in that page's prose and example, but not in the flag tables of the <code>PROCESS_POWER_THROTTLING_STATE</code> structure page, which is where most readers would look for it.</p>
+  <p>What the automatic Windows 11 policy leaves out depends on which of the two wordings above you read:</p>
+  <table>
+    <thead><tr><th>Process</th><th>timeBeginPeriod wording</th><th>SetProcessInformation wording</th></tr></thead>
+    <tbody>
+      <tr><td>Owns no window (update, telemetry, sync and lighting services)</td><td>Not covered</td><td>Not covered</td></tr>
+      <tr><td>Audible but occluded (a browser tab playing music behind the game)</td><td>Covered</td><td>Not covered</td></tr>
+      <tr><td>Visible on a second display while a game is fullscreen on the first</td><td>Not covered</td><td>Not covered</td></tr>
+    </tbody>
+  </table>
+  <div class="note good">
+    <span class="lab">Measured on the machine used for the video · Windows 11 build 26300.9457</span>
+    <p>Whether an ignored request also leaves the system-wide minimum was an open question. On this machine it does: with a quarantined process as the only one asking for 0.5 ms, the global value read 15.625 ms in 3 of 3 repeats, and lifting the quarantine brought 0.5 ms back. That is the reported value, not the interrupt rate, which was not measured.</p>
+    <p>Still open: since a process that requests is served the finest request of any process, quarantining a background process that asked for a finer value could leave a game that requests a coarser one worse off than before. That was not measured.</p>
+  </div>
+
+  <h3>Sub-millisecond timing has not needed a permanently raised tick since 2018</h3>
+  <p><code>CREATE_WAITABLE_TIMER_HIGH_RESOLUTION</code> arrived in Windows 10 1803. Microsoft's kernel documentation describes the design goal directly: the operating system <em>“increases the resolution of the system clock, as necessary”</em> and <em>“runs the system clock at its maximum rate <strong>only when necessary</strong> to satisfy the timing requirements of high-resolution timers.”</em></p>
+  <div class="note good">
+    <span class="lab">The architectural contrast</span>
+    <p>Windows raises the clock <strong>while it is needed and lowers it again</strong>. A resident tool holds it raised permanently. That is the real difference, not whether the tick is touched at all.</p>
+    <p>Microsoft published a 2024 engineering post describing this in practice: the Go runtime took <code>time.Sleep</code> from about 15.6 ms to about 0.5 ms on Windows. The resolution comes from <code>CreateWaitableTimerEx</code> with the high-resolution flag. <code>NtAssociateWaitCompletionPacket</code> is what associates that timer with the completion port so it cooperates with the Go scheduler, which is what had forced the removal of high-resolution timers in Go 1.16. It is not itself a timer-resolution mechanism.</p>
+    <p><strong>This path is not free.</strong> Microsoft's kernel documentation states that high-resolution timers "require system clock interrupts to, at least temporarily, occur at a higher rate". What differs from holding a resolution request is the duty cycle and who decides: the system raises the rate only around each expiration, and coordinates across every such timer.</p>
+  </div>
+  <div class="note">
+    <span class="lab">Microsoft · High-resolution timers (kernel-mode drivers) · T1</span>
+    <blockquote><p>“If a driver specifies a relative expiration time for a default-resolution timer, the timer can expire up to about 15 milliseconds earlier or later than the specified expiration time. If a driver specifies a relative expiration time for a high-resolution timer, the timer can expire as late as about a millisecond after the specified expiration time but it never expires early.”</p></blockquote>
+    <p>This is stated for kernel-mode timers created by drivers. For anything that paces work, a bounded one-sided error is more useful than a smaller two-sided one. Microsoft does not make the same statement on the user-mode <code>CreateWaitableTimerExW</code> page.</p>
+  </div>
+</section>
+
+<!-- 07 -->
+<section id="registry">
+  <p class="snum">07</p>
+  <h2>What the registry keys actually are</h2>
+  <p class="lead">Windows reads a table inside <code>ntoskrnl.exe</code> called <code>CmControlVector</code>, which maps registry value names to kernel variables. It is walked during Phase 0 of kernel initialisation. A PDB-derived dump of Windows 11 LTSC 24H2 contains <strong>563 entries</strong>. The table was not extracted for the build used in the video (26300.9457); there, only the two values discussed below were read, from a live kernel dump.</p>
+
+  <p>That table settles which of the widely-circulated keys are real. It also shows the kernel routines that read each one.</p>
+
+  <table>
+    <thead><tr><th style="width:240px">Registry value</th><th style="width:100px">Status</th><th style="width:230px">Kernel variable</th><th style="width:70px">Default</th><th>Read by</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>SerializeTimerExpiration</code></td><td><span class="tag t-y">REAL</span></td>
+        <td><code>KiSerializeTimerExpiration</code></td><td><strong>1</strong></td>
+        <td>35 references, including <code>KiTimerExpiration</code>, <code>KiInsertTimerTable</code>, <code>KiSelectActiveTimerTable</code>, <code>KeClockInterruptNotify</code></td>
+      </tr>
+      <tr>
+        <td><code>GlobalTimerResolutionRequests</code></td><td><span class="tag t-y">REAL</span></td>
+        <td><code>KiGlobalTimerResolutionRequests</code></td><td><strong>0</strong></td>
+        <td>12 references, including <code>KiCommitThreadWait</code>, <code>KiSetTimerEx</code>, <code>KeSetTimer</code></td>
+      </tr>
+      <tr>
+        <td><code>MaxDynamicTickDuration</code></td><td><span class="tag t-y">REAL</span></td>
+        <td><code>KiMaxDynamicTickDuration</code></td><td></td>
+        <td>6 references, including its own setter <code>KeSetMaxDynamicTickDuration</code></td>
+      </tr>
+      <tr>
+        <td><code>MinDynamicTickDuration</code><br><code>MaxDynamicTickDurationSize</code></td><td><span class="tag t-n">NO ENTRY</span></td>
+        <td></td><td></td>
+        <td>Neither name appears in the table on any build examined</td>
+      </tr>
+      <tr>
+        <td><code>Session Manager\Environment\</code><br><code>DISABLE_DYNAMIC_TICK</code></td><td><span class="tag t-n">NOT A KERNEL VALUE</span></td>
+        <td></td><td></td>
+        <td>That key holds user-mode environment variables. The documented control is the BCD element <code>disabledynamictick</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note warn">
+    <span class="lab">The distinction that matters most on this page</span>
+    <p><strong>“The key is real” is not the same as “the tweak helps.”</strong> These are two different questions and the second one requires measurement.</p>
+    <p>On the machine used for the video, the kernel's <code>SerializeTimerExpiration</code> variable <strong>already reads 1</strong> with the registry value absent (live kernel dump, build 26300.9457), so the scripts in circulation, which write 1, change nothing there. Whether the default is 1 on every platform is not established, and the value 2 was not tested. <code>GlobalTimerResolutionRequests</code> defaults to 0, and setting it restores behaviour Microsoft removed deliberately for power reasons.</p>
+  </div>
+
+  <h3>Two type errors worth correcting</h3>
+  <p><code>MaxDynamicTickDuration</code> carries a size annotation in the table pointing at an <strong>8-byte</strong> target. It is a 64-bit value, so the correct registry type is <code>REG_QWORD</code>. Every circulating script writes it as <code>REG_DWORD</code>.</p>
+  <p>Relatedly, <code>MaxDynamicTickDurationSize</code> is not a registry value at all: it is the kernel's internal length variable for the entry above. It appears in tweak scripts because someone saw the symbol name and assumed it was a setting.</p>
+
+  <div class="note bad">
+    <span class="lab">A genuine safety issue · do not set this value</span>
+    <p>A fourth key, <code>DisableLowQosTimerResolution</code>, is the <strong>only one of all 563 entries</strong> whose kernel target sits at an address that is not 4-byte aligned, and it carries no size annotation, while all 23 entries with non-standard targets do carry one.</p>
+    <p>The repository that distributes the scripts states in its own README that <strong>both</strong> the enable and disable versions cause a bug check at boot.</p>
+    <p>Writing <code>0</code> is no safer than writing <code>1</code>: the anomaly is in the entry, not in the value. <strong>The root cause is not established. Do not write this value.</strong></p>
+  </div>
+</section>
+
+<!-- 08 -->
+<section id="cost">
+  <p class="snum">08</p>
+  <h2>The cost is the best-documented part of the topic</h2>
+  <p class="lead">Whatever the benefit turns out to be, the cost is measured, published, and stated by Microsoft itself.</p>
+
+  <div class="note">
+    <span class="lab">Microsoft · timeBeginPeriod documentation · T1</span>
+    <blockquote><p>“…it can also reduce overall system performance, because the thread scheduler switches tasks more often. High resolutions can also prevent the CPU power management system from entering power-saving modes.”</p></blockquote>
+  </div>
+
+  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+    <div class="stat hi"><div class="sl">Extra interrupts</div><div class="sv">+936</div><div class="su">per second, at 1 ms · T2</div></div>
+    <div class="stat hi"><div class="sl">Idle power</div><div class="sv">+0.3 W</div><div class="su">≈10% of idle package · T2</div></div>
+    <div class="stat hi"><div class="sl">Throughput</div><div class="sv">2.5-5%</div><div class="su">busy-loop reduction · T2</div></div>
+    <div class="stat hi"><div class="sl">Battery</div><div class="sv">−20%</div><div class="su">“at least”, at 1 ms · T1, current docs</div></div>
+  </div>
+
+  <div class="note bad">
+    <span class="lab">Microsoft's own recommended timer granularity · T1</span>
+    <p>From the <em>Windows Timer Coalescing</em> whitepaper: “Software should specify a minimum tolerable delay of <strong>32 ms</strong>… a larger tolerable delay, such as <strong>50 ms</strong>, is preferred… in <strong>multiples of 50 ms</strong>.”</p>
+    <p>That is roughly a hundred times coarser than the values commonly argued over.</p>
+  </div>
+
+  <div class="note warn">
+    <span class="lab">The honest caveat</span>
+    <p>Every hard figure above is from idle or laptop measurement. Under load a desktop processor is not in deep idle states anyway, so the marginal cost there is likely smaller, but “likely smaller” is an inference, not a measurement. The 2.5-5% throughput figure is the one that most concerns desktop users and it is the least discussed.</p>
+  </div>
+
+  <h3>On timer coalescing</h3>
+  <p>Timer coalescing is a real, documented mechanism, but it is chosen <strong>per timer, by the code that creates it</strong>, through APIs such as <code>SetWaitableTimerEx</code>, <code>SetCoalescableTimer</code> and <code>KeSetCoalescableTimer</code>.</p>
+  <div class="note">
+    <span class="lab">Microsoft · SetCoalescableTimer · T1</span>
+    <blockquote><p><code>TIMERV_NO_COALESCING</code> “the created timer is <strong>not coalesced, no matter what</strong> the system default timer coalescing is or the application compatibility flags are.”</p></blockquote>
+  </div>
+  <p>There is no documented system-wide switch: no registry value, no <code>powercfg</code> setting, no <code>bcdedit</code> option. A Microsoft moderator responding on the official Q&amp;A site stated that references to such settings “appear to originate from community optimization scripts, gaming tweak packages, and forum discussions rather than from Microsoft Learn documentation or Windows SDK guidance.”</p>
+  <p>Mechanically this follows: a registry value cannot retroactively change an argument that an already-compiled program passes when it creates a timer.</p>
+</section>
+
+<!-- 09 -->
+<section id="check">
+  <p class="snum">09</p>
+  <h2>How to check your own system</h2>
+  <p class="lead">Every claim on this page can be verified on your own machine. These commands answer specific questions, and it matters which question each one actually answers.</p>
+
+  <h3>What resolution is active right now</h3>
+  <pre><span class="c">:: Sysinternals ClockRes, prints maximum, minimum and current interval</span>
+clockres.exe</pre>
+  <p class="warn"><strong>Read this before you trust the output.</strong> The Sysinternals page says ClockRes works by calling <code>GetSystemTimeAdjustment</code>. That function returns one interval, not three, and the three values ClockRes prints map onto <code>NtQueryTimerResolution</code> instead. Separately, <code>SetSystemTimeAdjustment</code> documents its increment as <em>"completely independent of the system's internal clock interrupt resolution at any given time"</em>, while three other Microsoft pages describe the same quantity as applied at each clock interrupt. On the machine used for the video, <code>GetSystemTimeAdjustment</code> kept reporting 15.625 ms before, during and after a held 0.5 ms request, so whatever ClockRes prints as current does not come from that function's increment; ClockRes itself has not yet been measured there. Until that is resolved, treat ClockRes as an indicator, not as ground truth, and do not use it alone to verify that a change reverted.</p>
+
+  <h3>Which process requested it</h3>
+  <pre><span class="c">:: Run elevated, then open the generated energy-report.html</span>
+powercfg /energy /duration 10</pre>
+  <div class="note warn">
+    <span class="lab">Read the report carefully</span>
+    <p>The report states the platform <em>default</em> resolution near the list of current outstanding requests. These are different lines meaning different things, and confusing them is a common error. The report is also a <strong>snapshot</strong>: a program that raised and released the resolution outside the sample window is invisible to it.</p>
+  </div>
+
+  <h3>Which process requested it, over time</h3>
+  <p>For a timeline rather than a snapshot, capture an event trace and read it in Windows Performance Analyzer. Microsoft's list of WPA graphs does not include a “Timer Resolution” graph, yet the WPA used for the video (version 11.7.383.39833) has one, under Power &gt; Timer Resolution: per-process requests and the system's actual value, in whole microseconds (0.5146 ms shows as 514). Other WPA versions may differ. The method below does not depend on it and gives exact values: the data arrives through <strong>Generic Events</strong>, filtered on the task name:</p>
+  <pre><span class="c">:: capture (elevated). The 0x4000 keyword was added in Windows 10 2004.</span>
+set P=Microsoft-Windows-Kernel-Power:0x4000000000004004
+xperf -start "NT Kernel Logger" -on PROC_THREAD+LOADER -f kernel.etl ^
+      -start TimerSession -on %P%::'stack' -f user.etl
+<span class="c">:: ... run your scenario ...</span>
+xperf -capturestate TimerSession %P%
+xperf -stop TimerSession -stop "NT Kernel Logger"
+xperf -merge kernel.etl user.etl TimerDetails.etl -compress
+
+<span class="c">:: in WPA: graph "Generic Events", filter:</span>
+<span class="c">::   [Task Name]:*"SystemTimeResolution(Change|RequestRundown)"</span>
+<span class="c">:: Field 1 = requested resolution (hex, 100 ns units), Field 2 = PID, Field 4 = app name</span></pre>
+  <div class="note">
+    <span class="lab">Why <code>-capturestate</code> matters</span>
+    <p>It fires the rundown events, which tell you which processes were <em>already</em> holding the resolution raised before the trace started. Without it, anything that raised the clock before you hit record is missing from the data.</p>
+  </div>
+
+  <h3>Whether the clock interrupt rate really changed</h3>
+  <p>None of the commands above answers this: they report requested and granted values, not interrupts. A per-processor clock view in the Media eXperience Analyzer (part of the Windows ADK) has been suggested for it, but Microsoft's documentation of that tool does not describe such a view and we have not verified one, so this page gives no procedure for it.</p>
+
+  <h3>What clock source QueryPerformanceCounter uses</h3>
+  <div class="note warn">
+    <span class="lab">There is no supported way to read this</span>
+    <p>The old technique of inferring the source from <code>QueryPerformanceFrequency</code> no longer works. Microsoft states plainly: “don't assume that <strong>QueryPerformanceFrequency</strong> will return a value derived from the hardware frequency,” and notes the counter frequency is fixed at 10 MHz under a hypervisor “or always in some newer versions of Windows.”</p>
+    <p>The presence of a High Precision Event Timer in Device Manager likewise tells you nothing about whether Windows is using it: shipping the hardware is a Windows certification requirement.</p>
+  </div>
+
+  <h3>Whether the BCD clock options are set</h3>
+  <pre>bcdedit /enum {current}</pre>
+  <p>If <code>useplatformclock</code>, <code>useplatformtick</code>, <code>disabledynamictick</code> or <code>tscsyncpolicy</code> are not listed, they are not set. Microsoft's <code>bcdedit /set</code> reference marks each of those four with the note that the option <em>“should only be used for debugging.”</em></p>
+  <div class="note warn">
+    <span class="lab">Before changing any boot configuration</span>
+    <p>On systems with BitLocker enabled, the default on many Windows 11 installations, modifying the boot configuration can trigger a recovery-key prompt on the next start. Have your recovery key before running <code>bcdedit</code>, and export the store first with <code>bcdedit /export</code>.</p>
+  </div>
+
+  <h3>What the video's measurements do not cover</h3>
+  <p>Every number on this page that comes from the video's machine comes from one machine: an Intel i5-10400F on Windows 11 build 26300.9457 with VBS on. Not measured: an AMD processor or any second machine (none was available), ARM64, a game with VBS off, a second game in the benchmark, and Windows 10. The granting rule and the floor belong to the Windows kernel; the clock-timer frequency and the wake-up time belong to the machine, and so does the exact value where the step falls.</p>
+  <div class="note good">
+    <span class="lab">Have an AMD machine? This is the missing data</span>
+    <p>The repository's <code>CONTRIBUTING.md</code> lists four user-mode runs (system snapshot, lattice sweep, clamp probe, idle <code>Sleep(1)</code> sweep), about half an hour, with no registry or boot change. Results from one to three AMD Ryzen machines would settle the AMD question at the level of the rule. Remove your user name, computer name and device identifiers before you send anything.</p>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="open">
+  <p class="snum">10</p>
+  <h2>What is still open, and the short version</h2>
+  <p class="lead">A reference that leaves out its own gaps is not a reference. These are the questions still open.</p>
+  <table>
+    <thead><tr><th>Question</th><th>Where it stands</th></tr></thead>
+    <tbody>
+      <tr><td>Whether a raised resolution changes frame times or input latency in a game</td><td>We located no published controlled measurement. Ours is frozen and scheduled on one machine with one game: <strong>[RESULT: after the 18-boot benchmark]</strong></td></tr>
+      <tr><td>What accounts for the 48 points in the 1001-point dataset that fall back to one value</td><td>A process holding a request is ruled out arithmetically. The video's machine, with a 100 ns step, shows no such points, so it cannot settle it</td></tr>
+      <tr><td>Whether the hypervisor that VBS loads is why the video's machine counts at 10 MHz and wakes about 10 microseconds after a tick</td><td>A hypothesis, not yet tested</td></tr>
+      <tr><td>Which rounding mode the kernel's arming routine takes on a given machine</td><td>The disassembled path would round up, and rounding up reproduces none of the published data; the truncating mode reproduces all of it</td></tr>
+      <tr><td>Whether every core runs its clock at the same rate on Windows 11, where per-CPU clock tick scheduling is active</td><td>Not established either way</td></tr>
+      <tr><td>The interrupt and power cost of a raised resolution on a current Windows 11 desktop</td><td>We located no published per-core measurement</td></tr>
+      <tr><td>Whether quarantining a background requester can make a game's effective resolution coarser</td><td>Not measured (see the opt-out section in 06)</td></tr>
+      <tr><td>Whether any platform reports a request floor below 5000 units</td><td>No verified instance located</td></tr>
+      <tr><td>Whether BCD clock options move the floor</td><td>No before-and-after measurement located</td></tr>
+      <tr><td>The <code>SerializeTimerExpiration</code> default on other platforms, and the value 2 on the video's machine</td><td>Not established; not tested</td></tr>
+      <tr><td>Windows 11 builds 22000, 22621 and 22631, and ARM64</td><td>Not disassembled; no ARM64 reading available</td></tr>
+      <tr><td>What ClockRes actually reads</td><td>Its documentation and its output disagree; not yet measured on the video's machine</td></tr>
+    </tbody>
+  </table>
+  <p>Answered since the first edition of this reference: the floor is a constant in the kernel (5000 and 156250 in <code>KiSetupTimeIncrement</code>), it raises a lower request to 5000 before anything else happens, and on the video's machine an ignored request does leave the system-wide minimum.</p>
+
+  <h3>The short version</h3>
+  <ol>
+    <li>Timer resolution is a software interval. It does not affect timestamp accuracy, and its 0.5 ms floor is a constant in the kernel, not a limit of any clock source.</li>
+    <li>The value you request is not the value you receive. You get the largest whole number of your platform's clock-timer steps that fits inside your request. That rule fits every dataset we have; it is not yet a general law.</li>
+    <li>Values below half a millisecond are real and are a rounding outcome, not an achievement of any tool.</li>
+    <li>Since Windows 10 version 2004, the benefit of a raised resolution goes to processes that request one themselves. The clock interrupt cost remains system-wide.</li>
+    <li>Per-process control exists only in one direction: a process's requests can be ignored.</li>
+    <li>Four of the circulated registry values exist in the kernel. That establishes only that they exist.</li>
+    <li>The cost is documented. The benefit, in frames per second or in input latency, is not established by any published controlled measurement we located.</li>
+  </ol>
+</section>
+
+<footer>
+  <div style="color:var(--text-secondary);font-family:var(--sans);font-size:14px;margin-bottom:6px">Sources</div>
+  <div style="margin-bottom:16px">Primary documentation and measurement referenced on this page.</div>
+  <div class="srcs">
+    <a href="https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod">T1 · Microsoft, timeBeginPeriod</a>
+    <a href="https://learn.microsoft.com/en-us/windows/win32/sysinfo/interrupt-time">T1 · Microsoft, Interrupt Time</a>
+    <a href="https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps">T1 · Microsoft, High-resolution time stamps</a>
+    <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/high-resolution-timers">T1 · Microsoft, High-Resolution Timers</a>
+    <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-exsettimerresolution">T1 · Microsoft, ExSetTimerResolution</a>
+    <a href="https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-createwaitabletimerexw">T1 · Microsoft, CreateWaitableTimerExW</a>
+    <a href="https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-setprocessinformation">T1 · Microsoft, SetProcessInformation</a>
+    <a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setcoalescabletimer">T1 · Microsoft, SetCoalescableTimer</a>
+    <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-kesetcoalescabletimer">T1 · Microsoft, KeSetCoalescableTimer</a>
+    <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set">T1 · Microsoft, BCDEdit /set</a>
+    <a href="https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options">T1 · Microsoft, powercfg options</a>
+    <a href="https://learn.microsoft.com/en-us/windows-hardware/test/wpt/list-of-wpa-graphs">T1 · Microsoft, List of WPA Graphs</a>
+    <a href="https://devblogs.microsoft.com/go/high-resolution-timers-windows/">T1 · Microsoft DevBlogs, High-Resolution Timers on Windows</a>
+    <a href="https://learn.microsoft.com/en-au/answers/questions/5945802/setting-timer-coalescing-windows-11">T3 · Microsoft Q&amp;A forum answer, Timer coalescing (a forum reply, NOT API documentation, and it is contradicted by the current API pages)</a>
+    <a href="https://learn.microsoft.com/en-us/sysinternals/downloads/clockres">T1 · Sysinternals, ClockRes</a>
+    <a href="https://www.intel.com/content/dam/www/public/us/en/documents/technical-specifications/software-developers-hpet-spec-1-0a.pdf">T1 · Intel, HPET specification</a>
+    <a href="https://randomascii.wordpress.com/2020/10/04/windows-timer-resolution-the-great-rule-change/">T2 · Bruce Dawson, The Great Rule Change</a>
+    <a href="https://randomascii.wordpress.com/2013/07/08/windows-timer-resolution-megawatts-wasted/">T2 · Bruce Dawson, Megawatts Wasted</a>
+    <a href="https://randomascii.wordpress.com/2013/04/02/sleep-variation-investigated/">T2 · Bruce Dawson, Sleep Variation Investigated</a>
+    <a href="https://github.com/google/UIforETW">T2 · Google, UIforETW</a>
+    <a href="https://github.com/valleyofdoom/PC-Tuning">T2 · valleyofdoom, PC-Tuning</a>
+    <a href="https://github.com/valleyofdoom/TimerResolution">T2 · valleyofdoom, TimerResolution</a>
+    <a href="https://github.com/djdallmann/GamingPCSetup">T2 · djdallmann, GamingPCSetup</a>
+    <a href="https://www.geoffchappell.com/studies/windows/km/ntoskrnl/inc/ntos/hal/hal_platform_timer_source.htm">T2 · Geoff Chappell, HAL platform timer source</a>
+    <a href="https://www.vergiliusproject.com/kernels/x64/windows-11/24h2/_KTIMER_TABLE">T2 · Vergilius Project, _KTIMER_TABLE 24H2</a>
+    <a href="https://github.com/ernw/insinuator-snippets/tree/master/CmControlVector">T2 · ERNW, CmControlVector dump</a>
+    <a href="https://github.com/GameTechDev/PresentMon">T1 · Intel, PresentMon</a>
+    <a href="https://man.freebsd.org/cgi/man.cgi?query=eventtimers&sektion=4">T1 · FreeBSD, eventtimers(4)</a>
+    <a href="http://www.windowstimestamp.com/MicrosecondResolutionTimeServicesForWindows.pdf">T2 · Arno Lentfer, Microsecond Resolution Time Services for Windows</a>
+    <a href="https://www.siliceum.com/en/blog/post/windows-high-resolution-timers/">T2 · Clément Grégoire, Windows high-resolution timers</a>
+    <a href="https://github.com/USER/REPO/tree/main/results">Own measurements · Alchemy Tweaks, raw files in the repository (results/)</a>
+  </div>
+  <div style="margin-top:26px;padding-top:16px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:11.5px">
+    Alchemy Tweaks · companion reference to the Timer Resolution video · 2026
+  </div>
+</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const C={s1:'#3987e5',s2:'#d95926',s3:'#199e70',s4:'#c98500',bad:'#e66767',
+         txt:'#ffffff',sec:'#c3c2b7',mut:'#8a897f',line:'#3a3a37',soft:'#2a2a28',surf:'#1a1a19'};
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+const tx=(x,y,s,o)=>{const t=el('text',Object.assign({x,y,fill:C.mut,'font-size':11,
+  'font-family':'Cascadia Mono,Consolas,monospace'},o||{}));t.textContent=s;return t;};
+
+/* 01 layers */
+const LD={
+ a:{h:'LAYER A, TIME SOURCE',p:[
+  'A free-running counter that you read to get a timestamp. Where Windows determines at boot that the TSC is suitable for timekeeping, this is the <strong>invariant TSC</strong>, read entirely in user mode with no system call. Microsoft states the selection conditionally, never as a guarantee: <em>"On systems where the TSC is not suitable for timekeeping, Windows automatically selects a platform counter."</em>',
+  'On Arm-based platforms there is no TSC at all. Microsoft: <em>"Arm-based platforms do not have a TSC, HPET, or PM clock as there is on Intel- or AMD-based platforms."</em> The counter is a proprietary platform counter or the Arm Generic Timer system counter.',
+  'HPET and the ACPI PM timer are selected only when the TSC is unsuitable for timekeeping. Microsoft\'s figures: reading the TSC costs tens to a few hundred CPU cycles; reading a platform counter is <strong>roughly 0.8 to 1.0 microseconds plus a system call</strong>.',
+  'The frequency reported by <code>QueryPerformanceFrequency</code> no longer identifies the hardware: under a hypervisor, and always in some newer versions of Windows, it is a fixed 10 MHz.']},
+ b:{h:'LAYER B, INTERRUPT SOURCE',p:[
+  'The device that actually fires the interrupt. Since Windows 8 this is the <strong>Local APIC timer</strong>, one per core.',
+  'The evidence is structural: the boot option <code>useplatformtick</code> exists specifically to <em>force</em> a platform source instead, and the internal enumeration value for an APIC-backed platform timer first appears in the Windows 8 kernel.',
+  'Because the Local APIC timer derives from the base clock, changing the base clock after boot distorts measured wall time, which is the actual origin of the practice of forcing HPET during benchmark validation.']},
+ c:{h:'LAYER C, RESOLUTION',p:[
+  'Not hardware. A software interval expressed in 100-nanosecond units. The coarsest value is typically 156250 (15.625 ms); the finest is typically 5000 (0.5 ms). In the kernels we disassembled both are constants in the code; other values have been reported on other platforms and older Windows.',
+  'Requests are reference-counted: the kernel lowers the interval only if a request is finer than the current setting, and restores the default only when every requester has released it.',
+  'This layer is what <code>timeBeginPeriod</code> and every "0.5 ms" utility changes. It does not affect Layer A, and Microsoft documents that directly.']}
+};
+const setL=k=>{$$('.layer').forEach(x=>x.classList.toggle('on',x.dataset.l===k));
+  const d=LD[k];$('#ld').innerHTML='<h4>'+d.h+'</h4>'+d.p.map(t=>'<p>'+t+'</p>').join('');};
+$$('.layer').forEach(l=>l.addEventListener('click',()=>setL(l.dataset.l)));setL('a');
+/* print: every layer expanded */
+$('#ldAll').innerHTML=['a','b','c'].map(k=>'<h4>'+LD[k].h+'</h4>'+LD[k].p.map(t=>'<p>'+t+'</p>').join('')).join('');
+
+/* 03 tick */
+const sv=$('#tSvg'),W=1060,y0=112;
+function drawT(R){
+  sv.innerHTML='';const span=2.2,PL=52,PR=30;
+  const X=v=>PL+(v/span)*(W-PL-PR);
+  const n=Math.floor(1/R)+1,wake=n*R;
+  sv.appendChild(el('line',{x1:PL,y1:y0,x2:W-PR,y2:y0,stroke:C.line,'stroke-width':2}));
+  for(let i=0;i*R<=span;i++){const px=X(i*R),w=(i===n);
+    sv.appendChild(el('line',{x1:px,y1:y0-16,x2:px,y2:y0+16,stroke:w?C.s2:C.mut,
+      'stroke-width':w?3:2,'stroke-linecap':'round',opacity:w?1:.55}));
+    if(i%4===0||w) sv.appendChild(tx(px,y0+34,(i*R).toFixed(3),{fill:w?C.s2:C.mut,'text-anchor':'middle','font-size':10}));}
+  const dx=X(1);
+  sv.appendChild(el('line',{x1:dx,y1:34,x2:dx,y2:y0+20,stroke:C.s1,'stroke-width':2,'stroke-dasharray':'5 4'}));
+  sv.appendChild(tx(dx,26,'Sleep(1) deadline = 1.000 ms',{fill:C.s1,'text-anchor':'middle','font-size':11.5}));
+  const wx=X(wake);
+  sv.appendChild(el('circle',{cx:wx,cy:y0,r:6,fill:C.s2,stroke:C.surf,'stroke-width':2}));
+  if(wx-dx>3){
+    sv.appendChild(el('line',{x1:dx,y1:y0-40,x2:wx,y2:y0-40,stroke:C.s2,'stroke-width':2}));
+    [dx,wx].forEach(x=>sv.appendChild(el('line',{x1:x,y1:y0-45,x2:x,y2:y0-35,stroke:C.s2,'stroke-width':2})));
+    sv.appendChild(tx((dx+wx)/2,y0-50,'+'+((wake-1)*1000).toFixed(1)+' µs',
+      {fill:C.s2,'text-anchor':'middle','font-size':12,'font-weight':600}));}
+  sv.appendChild(tx(PL,y0+58,'milliseconds elapsed',{fill:C.mut,'font-size':10.5}));
+  sv.appendChild(tx(wx,y0+58,'← wakes here, tick '+n,{fill:C.s2,'font-size':11}));
+}
+function upd(){const R=+$('#rS').value/10000,n=Math.floor(1/R)+1,a=n*R;
+  $('#rV').textContent=R.toFixed(4);$('#oT').textContent=n;$('#oA').textContent=a.toFixed(4);
+  $('#oO').textContent=((a-1)*1000).toFixed(1);$('#oR').textContent=Math.round(1000/R);
+  const s=$('#sO');s.classList.toggle('ok',(a-1)*1000<60);s.classList.toggle('hi',(a-1)*1000>=60);
+  drawT(R);}
+$('#rS').addEventListener('input',upd);upd();
+
+/* 04a cliff */
+(function(){
+  const s=$('#cSvg'),tip=$('#cTip'),W=1060,H=380,L=64,R0=28,T=24,B=52;
+  const x0=0.495,x1=0.560,ym=560;
+  const X=v=>L+((v-x0)/(x1-x0))*(W-L-R0), Y=v=>T+(1-v/ym)*(H-T-B);
+  const pts=[];for(let r=x0;r<=x1+1e-9;r+=0.00025){const n=Math.floor(1/r)+1;pts.push({r,n,o:(n*r-1)*1000});}
+  [0,100,200,300,400,500].forEach(v=>{
+    s.appendChild(el('line',{x1:L,y1:Y(v),x2:W-R0,y2:Y(v),stroke:C.soft,'stroke-width':1}));
+    s.appendChild(tx(L-10,Y(v)+4,v,{'text-anchor':'end','font-size':10.5}));});
+  s.appendChild(tx(L-10,Y(ym)-6,'µs',{'text-anchor':'end','font-size':10.5,fill:C.sec}));
+  for(let v=0.50;v<=0.56;v+=0.01){
+    s.appendChild(el('line',{x1:X(v),y1:T,x2:X(v),y2:H-B,stroke:C.soft,'stroke-width':1}));
+    s.appendChild(tx(X(v),H-B+20,v.toFixed(2),{'text-anchor':'middle','font-size':10.5}));}
+  s.appendChild(tx((L+W-R0)/2,H-B+42,'granted resolution (ms)',{'text-anchor':'middle','font-size':11.5,fill:C.sec}));
+  const path=(a,c)=>{if(a.length)s.appendChild(el('path',{d:'M'+a.map(p=>X(p.r)+' '+Y(p.o)).join(' L '),
+    fill:'none',stroke:c,'stroke-width':2.5,'stroke-linejoin':'round'}));};
+  const b3=pts.filter(p=>p.n===3),b2=pts.filter(p=>p.n===2);
+  path(b3,C.s2);path(b2,C.s1);
+  if(b3.length&&b2.length){const a=b3[b3.length-1],b=b2[0];
+    s.appendChild(el('line',{x1:X(b.r),y1:Y(a.o),x2:X(b.r),y2:Y(b.o),stroke:C.bad,'stroke-width':2,'stroke-dasharray':'4 4'}));
+    s.appendChild(el('circle',{cx:X(b.r),cy:Y(a.o),r:5.5,fill:C.bad,stroke:C.surf,'stroke-width':2}));
+    s.appendChild(tx(X(b.r)+14,Y(a.o)+26,'the tick count changes here',{fill:C.bad,'font-size':11.5}));}
+  [[0.4992,'0.4992 granted',C.s2,'end',-9,-14],[0.5068,'0.5068',C.s1,'start',11,-11]]
+   .forEach(([r,lab,c,an,dx,dy])=>{if(r<x0||r>x1)return;const n=Math.floor(1/r)+1,o=(n*r-1)*1000;
+    s.appendChild(el('circle',{cx:X(r),cy:Y(o),r:5,fill:c,stroke:C.surf,'stroke-width':2}));
+    s.appendChild(tx(X(r)+dx,Y(o)+dy,lab,{fill:c,'font-size':11,'text-anchor':an}));});
+  const hv=el('line',{x1:0,y1:T,x2:0,y2:H-B,stroke:C.mut,'stroke-width':1,opacity:0});s.appendChild(hv);
+  s.addEventListener('mousemove',e=>{const bb=s.getBoundingClientRect(),sx=(e.clientX-bb.left)*(W/bb.width);
+    if(sx<L||sx>W-R0){hv.setAttribute('opacity',0);tip.style.opacity=0;return;}
+    const r=x0+((sx-L)/(W-L-R0))*(x1-x0),n=Math.floor(1/r)+1,o=(n*r-1)*1000;
+    hv.setAttribute('x1',sx);hv.setAttribute('x2',sx);hv.setAttribute('opacity', 0.5);
+    tip.style.opacity=1;tip.style.left=Math.min(e.clientX-bb.left+16,bb.width-190)+'px';
+    tip.style.top=(e.clientY-bb.top-52)+'px';
+    tip.innerHTML='<span class="k">granted</span> '+r.toFixed(4)+' ms<br><span class="k">ticks</span> '+n+
+                  '<br><span class="k">overshoot</span> '+o.toFixed(1)+' µs';});
+  s.addEventListener('mouseleave',()=>{hv.setAttribute('opacity',0);tip.style.opacity=0;});
+})();
+
+/* 04b grouped bars */
+(function(){
+  const s=$('#gSvg'),tip=$('#gTip'),W=1060,H=390,L=66,R0=30,T=28,B=64;
+  const cs=[{r:0.4992,c:C.s1,l:'0.4992'},{r:0.5068,c:C.s2,l:'0.5068'},
+            {r:0.5000,c:C.s3,l:'0.5000'},{r:0.5120,c:C.s4,l:'0.5120'}];
+  const ts=[{n:1,l:'Sleep(1)',s:'1.000 ms'},{n:4.1667,l:'240 fps',s:'4.167 ms'},
+            {n:6.9444,l:'144 fps',s:'6.944 ms'},{n:16.6667,l:'60 fps',s:'16.667 ms'}];
+  const ov=(N,R)=>((Math.floor(N/R)+1)*R-N)*1000, ym=520;
+  const PW=W-L-R0,gw=PW/ts.length,bw=(gw-34)/cs.length,gap=2,Y=v=>T+(1-v/ym)*(H-T-B);
+  [0,100,200,300,400,500].forEach(v=>{
+    s.appendChild(el('line',{x1:L,y1:Y(v),x2:W-R0,y2:Y(v),stroke:C.soft,'stroke-width':1}));
+    s.appendChild(tx(L-10,Y(v)+4,v,{'text-anchor':'end','font-size':10.5}));});
+  s.appendChild(tx(L-10,Y(ym)-8,'µs',{'text-anchor':'end','font-size':10.5,fill:C.sec}));
+  s.appendChild(el('line',{x1:L,y1:Y(0),x2:W-R0,y2:Y(0),stroke:C.line,'stroke-width':2}));
+  s.appendChild(tx(L,T-10,'sleep overshoot, lower is better',{'font-size':11,fill:C.sec}));
+  ts.forEach((t,gi)=>{const gx=L+gi*gw+17;
+    s.appendChild(tx(gx+(gw-34)/2,H-B+22,t.l,{'text-anchor':'middle','font-size':12.5,fill:C.txt}));
+    s.appendChild(tx(gx+(gw-34)/2,H-B+38,t.s,{'text-anchor':'middle','font-size':10.5,fill:C.mut}));
+    const all=cs.map(c=>ov(t.n,c.r));
+    cs.forEach((cd,bi)=>{const v=ov(t.n,cd.r),bx=gx+bi*bw,h=Math.max(Y(0)-Y(v),2);
+      const r=el('rect',{x:bx+gap/2,y:Y(v),width:bw-gap,height:h,fill:cd.c,rx:4,ry:4});
+      r.style.cursor='pointer';s.appendChild(r);
+      s.appendChild(el('rect',{x:bx+gap/2,y:Y(v)+Math.min(h,4),width:bw-gap,height:Math.max(h-4,0),fill:cd.c}));
+      if(v===Math.min(...all)||v===Math.max(...all))
+        s.appendChild(tx(bx+bw/2,Y(v)-7,v.toFixed(0),{'text-anchor':'middle','font-size':11,
+          fill:v===Math.min(...all)?'#4cc79a':'#e88b8b','font-weight':600}));
+      r.addEventListener('mousemove',e=>{const bb=s.getBoundingClientRect();
+        tip.style.opacity=1;tip.style.left=Math.min(e.clientX-bb.left+14,bb.width-180)+'px';
+        tip.style.top=(e.clientY-bb.top-56)+'px';
+        tip.innerHTML='<span class="k">target</span> '+t.l+' · '+t.s+'<br><span class="k">granted</span> '+
+          cd.l+' ms · '+(Math.floor(t.n/cd.r)+1)+' ticks<br><span class="k">overshoot</span> '+v.toFixed(1)+' µs';});
+      r.addEventListener('mouseleave',()=>{tip.style.opacity=0;});});
+    if(gi<ts.length-1) s.appendChild(el('line',{x1:L+(gi+1)*gw,y1:T,x2:L+(gi+1)*gw,y2:Y(0),stroke:C.soft,'stroke-width':1}));});
+})();
+
+/* 05 rule diagram */
+(function(){
+  const s=$('#rSvg'),W=1060,H=300;
+  function panel(ox,title,sub,post){
+    s.appendChild(tx(ox+150,26,title,{'text-anchor':'middle','font-size':14,fill:C.txt,'font-weight':600}));
+    s.appendChild(tx(ox+150,46,sub,{'text-anchor':'middle','font-size':11,fill:C.mut}));
+    s.appendChild(el('rect',{x:ox+20,y:212,width:260,height:34,rx:4,fill:'rgba(217,89,38,.14)',stroke:C.s2,'stroke-width':2}));
+    s.appendChild(tx(ox+150,234,'clock interrupt raised, GLOBAL',{'text-anchor':'middle','font-size':11,fill:C.s2}));
+    [{n:'Game',c:true},{n:'Overlay',c:true},{n:'Explorer',c:false}].forEach((p,i)=>{
+      const px=ox+22+i*88,col=p.c?C.s1:C.mut;
+      s.appendChild(el('rect',{x:px,y:78,width:76,height:46,rx:4,fill:'rgba(255,255,255,.03)',stroke:col,'stroke-width':2}));
+      s.appendChild(tx(px+38,98,p.n,{'text-anchor':'middle','font-size':11,fill:C.txt}));
+      s.appendChild(tx(px+38,114,p.c?'requests':'silent',{'text-anchor':'middle','font-size':9.5,fill:col}));
+      const g=post?(p.c?'0.5 ms':'default'):'0.5 ms', gc=(g==='0.5 ms')?C.s1:C.bad;
+      s.appendChild(el('line',{x1:px+38,y1:126,x2:px+38,y2:158,stroke:gc,'stroke-width':2,'stroke-dasharray':p.c?'':'4 3'}));
+      s.appendChild(tx(px+38,175,g,{'text-anchor':'middle','font-size':12,fill:gc,'font-weight':600}));
+      s.appendChild(tx(px+38,190,'effective',{'text-anchor':'middle','font-size':9,fill:C.mut}));});
+  }
+  panel(30,'Before Windows 10 2004','one request, everyone benefits',false);
+  s.appendChild(el('line',{x1:W/2,y1:60,x2:W/2,y2:H-24,stroke:C.line,'stroke-width':1,'stroke-dasharray':'4 6'}));
+  panel(W/2+80,'Windows 10 2004 and later','only requesters benefit, cost unchanged',true);
+  s.appendChild(tx(W/2,H-6,'the orange bar is identical in both panels',{'text-anchor':'middle','font-size':11,fill:C.s2}));
+})();
+
+/* scrollspy */
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)
+  $$('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));}),
+  {rootMargin:'-45% 0px -50% 0px'});
+$$('section').forEach(x=>obs.observe(x));
+
+/* 05 lattice */
+(function(){
+  const s=$('#lSvg'),tip=$('#lTip'),W=1060,H=320,L=64,R0=30,T=34,B=78;
+  if(!s)return;
+  // Lattice quantum in 100 ns units, for DRAWING ONLY.
+  // The published data bounds this machine's quantum to the OPEN interval
+  // (160/3, 5867/110) hns = (53.333333..., 53.336363...). 160/3 is the
+  // EXCLUDED LOWER ENDPOINT of that interval, not a value below it. At exactly
+  // 160/3 the granting law scores 947 of 953 instead of 953 of 953.
+  // The value below places the marks correctly at this zoom level and must
+  // never be presented as a measured constant.
+  const T_HNS=160/3;
+  const pts=[];for(let n=93;n<=112;n++){pts.push({n,hns:Math.floor(n*T_HNS),ex:n*T_HNS});}
+  const x0=0.4900,x1=0.6010;
+  const X=v=>L+((v-x0)/(x1-x0))*(W-L-R0), yBase=H-B-26;
+
+  for(let v=0.50;v<=0.60+1e-9;v+=0.02){
+    s.appendChild(el('line',{x1:X(v),y1:T,x2:X(v),y2:yBase+14,stroke:C.soft,'stroke-width':1}));
+    s.appendChild(tx(X(v),yBase+34,v.toFixed(2),{'text-anchor':'middle','font-size':10.5}));}
+  s.appendChild(tx((L+W-R0)/2,H-B+52,'granted resolution (ms)',{'text-anchor':'middle','font-size':11.5,fill:C.sec}));
+  s.appendChild(el('line',{x1:L,y1:yBase,x2:W-R0,y2:yBase,stroke:C.line,'stroke-width':1.5}));
+
+  // the 0.5000 ms marker, deliberately empty
+  const x5=X(0.5000);
+  s.appendChild(el('line',{x1:x5,y1:T,x2:x5,y2:yBase+10,stroke:C.bad,'stroke-width':1.5,'stroke-dasharray':'5 4'}));
+  s.appendChild(tx(x5+10,T+12,'0.5000 ms, what everybody asks for',{fill:C.bad,'font-size':11.5}));
+  s.appendChild(tx(x5+10,T+28,'not on this lattice',{fill:C.bad,'font-size':11.5}));
+
+  pts.forEach(p=>{
+    const x=X(p.hns/10000), first=(p.n===93), c=first?C.bad:C.s1;
+    s.appendChild(el('line',{x1:x,y1:yBase-16,x2:x,y2:yBase,stroke:c,'stroke-width':first?2.5:1.6,opacity:first?1:.8}));
+    s.appendChild(el('circle',{cx:x,cy:yBase-16,r:first?5.5:3.6,fill:c,stroke:C.surf,'stroke-width':1.5,
+                               'data-n':p.n,'data-h':p.hns}));
+    if(first){
+      s.appendChild(tx(x-10,yBase-58,'tick 93',{'text-anchor':'end',fill:C.bad,'font-size':11.5}));
+      s.appendChild(tx(x-10,yBase-42,'0.4960 ms',{'text-anchor':'end',fill:C.bad,'font-size':11.5}));
+      s.appendChild(el('line',{x1:x,y1:yBase-38,x2:x-7,y2:yBase-46,stroke:C.bad,'stroke-width':1.2}));}
+  });
+
+  const hv=el('line',{x1:0,y1:T,x2:0,y2:yBase,stroke:C.mut,'stroke-width':1,opacity:0});s.appendChild(hv);
+  s.addEventListener('mousemove',e=>{
+    const bb=s.getBoundingClientRect(),sx=(e.clientX-bb.left)*(W/bb.width);
+    if(sx<L||sx>W-R0){hv.setAttribute('opacity',0);tip.style.opacity=0;return;}
+    const v=x0+((sx-L)/(W-L-R0))*(x1-x0);
+    let best=pts[0],bd=1e9;pts.forEach(p=>{const d=Math.abs(p.hns/10000-v);if(d<bd){bd=d;best=p;}});
+    const bx=X(best.hns/10000);
+    hv.setAttribute('x1',bx);hv.setAttribute('x2',bx);hv.setAttribute('opacity', 0.5);
+    tip.style.opacity=1;tip.style.left=Math.min(e.clientX-bb.left+16,bb.width-200)+'px';
+    tip.style.top=(e.clientY-bb.top-58)+'px';
+    tip.innerHTML='<span class="k">tick</span> '+best.n+
+      '<br><span class="k">exact</span> '+best.ex.toFixed(4)+' units'+
+      '<br><span class="k">granted</span> '+best.hns+' = '+(best.hns/10000).toFixed(4)+' ms';});
+  s.addEventListener('mouseleave',()=>{hv.setAttribute('opacity',0);tip.style.opacity=0;});
+})();
+
+})();
+
+</script>
+</body>
+</html>

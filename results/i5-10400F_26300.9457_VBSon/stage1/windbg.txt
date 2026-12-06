@@ -1,0 +1,198 @@
+ExtensionGallery settings after reading 'SOFTWARE\Microsoft\Debug Engine' registry:
+ExtensionGallery ExtensionRepository: Implicit
+
+
+*******************************************************************************
+*                                                                             *
+*      MCP Server Bridge Attached (enabled , not running, not connected)      *
+*                                                                             *
+*******************************************************************************
+
+
+************* Preparing the environment for Debugger Extensions Gallery repositories **************
+   ExtensionRepository : Implicit
+   UseExperimentalFeatureForNugetShare : true
+   AllowNugetExeUpdate : true
+   NonInteractiveNuget : true
+   AllowNugetMSCredentialProviderInstall : true
+   AllowParallelInitializationOfLocalRepositories : true
+
+   -- Configuring repositories
+      ----> Repository : LocalInstalled, Enabled: true
+      ----> Repository : UserExtensions, Enabled: true
+
+>>>>>>>>>>>>> Preparing the environment for Debugger Extensions Gallery repositories completed, duration 0.000 seconds
+
+************* Waiting for Debugger Extensions Gallery to Initialize **************
+
+>>>>>>>>>>>>> Waiting for Debugger Extensions Gallery to Initialize completed, duration 0.016 seconds
+   ----> Repository : UserExtensions, Enabled: true, Packages count: 0
+   ----> Repository : LocalInstalled, Enabled: true, Packages count: 46
+
+Microsoft (R) Windows Debugger Version 10.0.29661.1004 AMD64
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+
+Loading Dump File [C:\Users\[USER]\AppData\Local\Microsoft\Windows\TaskManager\LiveKernelDumps\livedump.DMP]
+Kernel Bitmap Dump File: Kernel address space is available, User address space may not be available.
+
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*C:\Symbols*https://msdl.microsoft.com/download/symbols
+Symbol search path is: srv*C:\Symbols*https://msdl.microsoft.com/download/symbols
+Executable search path is:
+Windows 10 Kernel Version 26300 MP (12 procs) Free x64
+Product: WinNt, suite: TerminalServer SingleUserTS
+Edition build lab: 26100.1.amd64fre.ge_release.240331-1435
+Kernel base = 0xfffff800`93e00000 PsLoadedModuleList = 0xfffff800`94cf5410
+Debug session time: Sat Oct 10 14:33:09.284 2026 (UTC + 3:00)
+System Uptime: 0 days 0:01:22.083
+Loading Kernel Symbols
+...............................................................
+................................................................
+................................................................
+.
+Loading User Symbols
+UserMode Module List Address is NULL (Addr= 00007ffa`41792890)
+This is usually caused by being in the wrong process
+context or by paging
+Loading unloaded module list
+..........
+For analysis of this file, run !analyze -v
+nt!IopLiveDumpCollectPages+0xd9:
+fffff800`9439ad41 488d8f00010000  lea     rcx,[rdi+100h]
+0: kd> vertarget
+Windows 10 Kernel Version 26300 MP (12 procs) Free x64
+Product: WinNt, suite: TerminalServer SingleUserTS
+Edition build lab: 26100.1.amd64fre.ge_release.240331-1435
+Kernel base = 0xfffff800`93e00000 PsLoadedModuleList = 0xfffff800`94cf5410
+Debug session time: Sat Oct 10 14:33:09.284 2026 (UTC + 3:00)
+System Uptime: 0 days 0:01:22.083
+0: kd> dd nt!KeMinimumIncrement L1
+fffff800`94dc6b7c  00001388
+0: kd> dd nt!KeMaximumIncrement L1
+fffff800`94dc6ae0  0002625a
+0: kd> dd nt!KeTimeIncrement L1
+fffff800`94dc6bbc  000043f8
+0: kd> dd nt!KiLastRequestedTimeIncrement L1
+fffff800`94d21648  000043f8
+0: kd> db nt!KiSerializeTimerExpiration L4
+fffff800`94dc5034  01 00 00 00                                      ....
+0: kd> db nt!KiClockTimerPerCpu L1
+fffff800`94dc6aff  01                                               .
+0: kd> db nt!KiClockTimerPerCpuTickScheduling L1
+fffff800`94dc6ac5  01                                               .
+0: kd> dd nt!KiClockTimerOwner L1
+fffff800`94d21590  00000000
+0: kd> dd nt!KiDynamicTickDisableReason L1
+fffff800`94dc536c  00000000
+0: kd> dd nt!KiGlobalTimerResolutionRequests L1
+fffff800`94dc6c88  00000000
+0: kd> dq nt!HalpClockTimer L1
+fffff800`94dc3730  fffff7f1`c001c590
+0: kd> dq poi(nt!HalpClockTimer)+c0 L1
+fffff7f1`c001c650  00000000`00989680
+0: kd> dd poi(nt!HalpClockTimer)+dc L1
+fffff7f1`c001c66c  00000040
+0: kd> u nt!KiSetClockTickRate L30
+nt!KiSetClockTickRate:
+fffff800`94242910 48895c2410      mov     qword ptr [rsp+10h],rbx
+fffff800`94242915 48896c2418      mov     qword ptr [rsp+18h],rbp
+fffff800`9424291a 4889742420      mov     qword ptr [rsp+20h],rsi
+fffff800`9424291f 57              push    rdi
+fffff800`94242920 4154            push    r12
+fffff800`94242922 4155            push    r13
+fffff800`94242924 4156            push    r14
+fffff800`94242926 4157            push    r15
+fffff800`94242928 4883ec70        sub     rsp,70h
+fffff800`9424292c 488b050d7e9c00  mov     rax,qword ptr [nt!_security_cookie (fffff800`94c0a740)]
+fffff800`94242933 4833c4          xor     rax,rsp
+fffff800`94242936 4889442468      mov     qword ptr [rsp+68h],rax
+fffff800`9424293b 4533ed          xor     r13d,r13d
+fffff800`9424293e 8bf9            mov     edi,ecx
+fffff800`94242940 4c896c2430      mov     qword ptr [rsp+30h],r13
+fffff800`94242945 4c8d442430      lea     r8,[rsp+30h]
+fffff800`9424294a 65488b1c2520000000 mov   rbx,qword ptr gs:[20h]
+fffff800`94242953 0fb6f2          movzx   esi,dl
+fffff800`94242956 448b3da3c6b800  mov     r15d,dword ptr [nt!KiClockState (fffff800`94dcf000)]
+fffff800`9424295d 84d2            test    dl,dl
+fffff800`9424295f 488b056ae19b00  mov     rax,qword ptr [nt!HalPrivateDispatchTable+0x300 (fffff800`94c00ad0)]
+fffff800`94242966 8bd7            mov     edx,edi
+fffff800`94242968 488dab80950000  lea     rbp,[rbx+9580h]
+fffff800`9424296f 0f8530010000    jne     nt!KiSetClockTickRate+0x195 (fffff800`94242aa5)
+fffff800`94242975 33c9            xor     ecx,ecx
+fffff800`94242977 e8e49d7800      call    nt!KscpCfgDispatchUserCallTargetEsSmep (fffff800`949cc760)
+fffff800`9424297c 418bc5          mov     eax,r13d
+fffff800`9424297f b101            mov     cl,1
+fffff800`94242981 898390950000    mov     dword ptr [rbx+9590h],eax
+fffff800`94242987 e8d8010000      call    nt!KiSetPendingTick (fffff800`94242b64)
+fffff800`9424298c 44386b21        cmp     byte ptr [rbx+21h],r13b
+fffff800`94242990 0f8523010000    jne     nt!KiSetClockTickRate+0x1a9 (fffff800`94242ab9)
+fffff800`94242996 488d4c2438      lea     rcx,[rsp+38h]
+fffff800`9424299b e82013ddff      call    nt!RtlGetInterruptTimePrecise (fffff800`94013cc0)
+fffff800`942429a0 4c8bf0          mov     r14,rax
+fffff800`942429a3 8b442430        mov     eax,dword ptr [rsp+30h]
+fffff800`942429a7 898388950000    mov     dword ptr [rbx+9588h],eax
+fffff800`942429ad 89bb8c950000    mov     dword ptr [rbx+958Ch],edi
+fffff800`942429b3 8b0d0342b800    mov     ecx,dword ptr [nt!KeTimeIncrement (fffff800`94dc6bbc)]
+fffff800`942429b9 3b0d15ecad00    cmp     ecx,dword ptr [nt!KiClockStats+0x34 (fffff800`94d215d4)]
+fffff800`942429bf 0f826d010000    jb      nt!KiSetClockTickRate+0x222 (fffff800`94242b32)
+fffff800`942429c5 3b0d05ecad00    cmp     ecx,dword ptr [nt!KiClockStats+0x30 (fffff800`94d215d0)]
+fffff800`942429cb 0f876c010000    ja      nt!KiSetClockTickRate+0x22d (fffff800`94242b3d)
+fffff800`942429d1 3b3d05ecad00    cmp     edi,dword ptr [nt!KiClockStats+0x3c (fffff800`94d215dc)]
+fffff800`942429d7 0f826b010000    jb      nt!KiSetClockTickRate+0x238 (fffff800`94242b48)
+fffff800`942429dd 3b3df5ebad00    cmp     edi,dword ptr [nt!KiClockStats+0x38 (fffff800`94d215d8)]
+fffff800`942429e3 0f876a010000    ja      nt!KiSetClockTickRate+0x243 (fffff800`94242b53)
+fffff800`942429e9 44386b21        cmp     byte ptr [rbx+21h],r13b
+0: kd> dx ((nt!_KPRCB**)&nt!KiProcessorBlock)[0]->ClockTimerState
+((nt!_KPRCB**)&nt!KiProcessorBlock)[0]->ClockTimerState                 [Type: _KCLOCK_TIMER_STATE]
+    [+0x000] NextTickDueTime  : 0x30ed4256 [Type: unsigned __int64]
+    [+0x008] TimeIncrement    : 0x43f8 [Type: unsigned long]
+    [+0x00c] LastRequestedTimeIncrement : 0x43f8 [Type: unsigned long]
+    [+0x010] OneShotState     : KClockTimerOneShotUnarmed (0) [Type: _KCLOCK_TIMER_ONE_SHOT_STATE]
+    [+0x014] ExpectedWakeReason : KClockTimerKTimerExpirationPseudoHr (1) [Type: _KCLOCK_TIMER_DEADLINE_TYPE]
+    [+0x018] ClockTimerEntries [Type: _KCLOCK_TIMER_DEADLINE_ENTRY [7]]
+    [+0x088] ClockActive      : 0x0 [Type: unsigned char]
+    [+0x089] ClockArmedForIdle : 0x0 [Type: unsigned char]
+    [+0x08c] ClockTickTraceIndex : 0xe [Type: unsigned long]
+    [+0x090] ClockIncrementTraceIndex : 0xd [Type: unsigned long]
+    [+0x098] ClockTickTraces  [Type: _KCLOCK_TICK_TRACE [16]]
+    [+0x318] ClockIncrementTraces [Type: _KCLOCK_INCREMENT_TRACE [16]]
+0: kd> dx ((nt!_KPRCB**)&nt!KiProcessorBlock)[1]->ClockTimerState
+((nt!_KPRCB**)&nt!KiProcessorBlock)[1]->ClockTimerState                 [Type: _KCLOCK_TIMER_STATE]
+    [+0x000] NextTickDueTime  : 0x30ed164c [Type: unsigned __int64]
+    [+0x008] TimeIncrement    : 0x1388 [Type: unsigned long]
+    [+0x00c] LastRequestedTimeIncrement : 0x1388 [Type: unsigned long]
+    [+0x010] OneShotState     : KClockTimerOneShotArmed (1) [Type: _KCLOCK_TIMER_ONE_SHOT_STATE]
+    [+0x014] ExpectedWakeReason : KClockTimerGroupSchedulingGenerationEnd (4) [Type: _KCLOCK_TIMER_DEADLINE_TYPE]
+    [+0x018] ClockTimerEntries [Type: _KCLOCK_TIMER_DEADLINE_ENTRY [7]]
+    [+0x088] ClockActive      : 0x0 [Type: unsigned char]
+    [+0x089] ClockArmedForIdle : 0x0 [Type: unsigned char]
+    [+0x08c] ClockTickTraceIndex : 0xa [Type: unsigned long]
+    [+0x090] ClockIncrementTraceIndex : 0xc [Type: unsigned long]
+    [+0x098] ClockTickTraces  [Type: _KCLOCK_TICK_TRACE [16]]
+    [+0x318] ClockIncrementTraces [Type: _KCLOCK_INCREMENT_TRACE [16]]
+0: kd> dq poi(nt!HalpClockTimer)+c0 L1
+fffff7f1`c001c650  00000000`00989680
+0: kd> db nt!KdDebuggerEnabled L1
+fffff800`94d46c78  00                                               .
+0: kd> dqs nt!HalPrivateDispatchTable+0x300 L1
+fffff800`94c00ad0  fffff800`94232660 nt!HalpTimerClockArm
+
+PS C:\Windows\system32> (Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard).VirtualizationBasedSecurityStatus
+2
+PS C:\Windows\system32> (Get-CimInstance Win32_ComputerSystem).HypervisorPresent
+True
+
+--- Stage 1 notes
+f = 10000000 Hz ([HalpClockTimer + 0xc0] = 0x989680)
+PRCB 0: TimeIncrement 0x43f8 = 17400 hns, ClockActive 0
+PRCB 1: TimeIncrement 0x1388 = 5000 hns, ClockActive 0
+KdDebuggerEnabled = 00: the dumped boot ran without kernel debug mode
+
+--- stage1 PowerShell, 2026-10-10T18:17:53
+ntoskrnl.exe SHA256 : D90C69CFA925D42037EF1CDBA3FF5B3F13CC14E16060938073B97E396FDDE2F2
+build               : 26300.9457
+dump                : C:\TIMER_PRIVATE\livedump_stage1_20261010_1433.dmp
+dump SHA256         : 3EC0726653F5C1F0A1D353CDB808A55CB97E5C5828A65162EFED8FF0D43EBB0D

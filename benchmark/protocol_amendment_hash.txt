@@ -1,0 +1,2 @@
+protocol_amendment_15-10.md SHA256 afc5e8fc4479df6051e84c66fca1282a1d693022ad2a9491eca7687733a8ab76
+created 2026-10-15, text final at 2026-10-15T16:15Z, before B01

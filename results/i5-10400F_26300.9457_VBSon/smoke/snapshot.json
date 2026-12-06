@@ -1,0 +1,65 @@
+﻿{
+    "generated_utc":  "2026-10-10T10:39:37.2297171Z",
+    "generator":  "Collect-SystemSnapshot.ps1",
+    "elevated":  true,
+    "machine":  {
+                    "manufacturer":  "Gigabyte Technology Co., Ltd.",
+                    "model":  "Z590M",
+                    "motherboard":  "Gigabyte Technology Co., Ltd. Z590M",
+                    "bios_version":  "F10b",
+                    "bios_date":  "\/Date(1749513600000)\/",
+                    "is_virtual":  false
+                },
+    "cpu":  {
+                "name":  "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+                "cores":  6,
+                "logical":  12,
+                "max_clock_mhz":  2904,
+                "microcode":  "0100"
+            },
+    "os":  {
+               "caption":  "Microsoft Windows 11 Pro",
+               "version":  "10.0.26300",
+               "build":  "26300",
+               "ubr":  9457,
+               "display_version":  "26H2",
+               "install_date":  "\/Date(1775728113000)\/",
+               "last_boot":  "\/Date(1791628508500)\/",
+               "hotfixes":  [
+                                "KB5121794",
+                                "KB5129195",
+                                "KB5124007",
+                                "KB5126052",
+                                "KB5078674"
+                            ]
+           },
+    "virtualization":  {
+                           "vbs_status":  "enabled and RUNNING",
+                           "security_services_running":  "0",
+                           "hypervisor_present":  true
+                       },
+    "timer":  {
+                  "coarsest_hns":  156250,
+                  "finest_hns":  5000,
+                  "current_hns":  156250,
+                  "coarsest_ms":  15.625,
+                  "finest_ms":  0.5,
+                  "current_ms":  15.625,
+                  "note":  "param 1 is called MinimumResolution but carries the coarsest interval",
+                  "current_note":  "current_hns is the GLOBAL current as NtQueryTimerResolution reports it. From Windows 10 2004 onward this is NOT necessarily what a process that never calls timeBeginPeriod experiences. Judge that with MeasureSleep in a non-requesting process, never from this number."
+              },
+    "timer_registry":  {
+                           "GlobalTimerResolutionRequests":  "absent",
+                           "SerializeTimerExpiration":  "absent",
+                           "build_reads_global_key":  "unverified on this build until: dd nt!KiGlobalTimerResolutionRequests L1"
+                       },
+    "qpc":  {
+                "frequency_hz":  10000000,
+                "is_high_res":  true
+            },
+    "bcd":  "\nWindows Boot Loader\n-------------------\nidentifier              {current}\ndevice                  partition=C:\npath                    \\Windows\\system32\\winload.efi\ndescription             BENCHMARKS\nlocale                  en-US\ninherit                 {bootloadersettings}\nrecoverysequence        {[GUID_2]}\ndisplaymessageoverride  Recovery\nrecoveryenabled         Yes\nisolatedcontext         Yes\nallowedinmemorysettings 0x15000075\nosdevice                partition=C:\nsystemroot              \\Windows\nresumeobject            {[GUID_1]}\nnx                      OptIn\nbootmenupolicy          Standard\nhypervisorlaunchtype    Auto\nsafebootalternateshell  No",
+    "power":  {
+                  "active_scheme":  "Power Scheme GUID: [POWER_SCHEME_1]  (Ultimate Performance)"
+              },
+    "known_requesters_running":  "msedge,msedgewebview2"
+}

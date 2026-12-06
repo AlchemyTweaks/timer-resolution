@@ -1,0 +1,32 @@
+﻿{
+    "generator":  "Sweep-SleepPrecision.ps1",
+    "started_utc":  "2026-10-10T10:39:43.8688131Z",
+    "load":  "smoke",
+    "priority_request":  "Normal",
+    "build":  "26300.9457",
+    "cpu":  "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+    "cpu_load_start":  3,
+    "power_scheme":  "Power Scheme GUID: [POWER_SCHEME_1]  (Ultimate Performance)",
+    "global_key":  "absent",
+    "qpc_hz":  10000000,
+    "coarsest_hns":  156250,
+    "finest_hns":  5000,
+    "entry_current_hns":  156250,
+    "gap_ms":  5,
+    "samples_aligned":  20,
+    "samples_random":  5,
+    "passes":  1,
+    "seed":  20260925,
+    "values_hns":  [
+                       0,
+                       5000,
+                       5002,
+                       5004,
+                       10000
+                   ],
+    "priority_class_achieved":  "0x20",
+    "finished_utc":  "2026-10-10T10:39:47.8254800Z",
+    "minutes":  0.03,
+    "cpu_load_end":  1,
+    "exit_current_hns":  156250
+}

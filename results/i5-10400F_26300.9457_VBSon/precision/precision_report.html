@@ -1,0 +1,271 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Precision sweep</title>
+<style>
+:root{--bg:#f7f7f5;--panel:#ffffff;--fg:#1c1c1c;--muted:#6b7280;--grid:#e5e7eb;--good:#15803d;--bad:#b91c1c}
+@media (prefers-color-scheme: dark){:root{--bg:#111315;--panel:#181b1e;--fg:#e8e8e6;--muted:#9ca3af;--grid:#2a2f35;--good:#4ade80;--bad:#f87171}}
+body{margin:0;padding:24px 16px;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:1000px;margin:0 auto} h1{font-size:22px} h3{font-size:16px;margin-top:28px}
+svg{width:100%;height:auto;border:1px solid var(--grid);border-radius:6px}
+.ax{font-size:11px;fill:var(--muted)} .lab{font-size:12px;fill:var(--fg)} .vl{font-size:11px}
+.tw{overflow-x:auto} table{border-collapse:collapse;font-size:13px;margin:8px 0}
+td,th{border:1px solid var(--grid);padding:4px 8px;text-align:right} th{background:var(--panel)}
+.big{font-size:18px} .box{background:var(--panel);border:1px solid var(--grid);border-radius:8px;padding:12px 16px}
+code{font-size:13px}
+</style></head><body><main>
+<h1>Timer resolution precision sweep</h1>
+<div class="box"><p class='big'>Recommended request <b>0.5146 ms</b> (5146 hns), granted <b>5146</b> hns</p><p>REPLACE r5070 with r5146: 0.507 is NOT clean in prime95/raw.csv. Do it in protocol.json and the run flow before the freeze</p>
+<p>Rule: clean = extra-tick rate at most background + 0.5 percent with n of at least 100;
+edge = smallest two-tick value from which every larger value is clean; recommended = smallest measured value at or above
+the worst edge + 5 us of Sleep(1) margin. Deciding loads: prime95/raw.csv.
+A Sleep(1) edge matters only to code that calls Sleep(1) right after waking.</p></div>
+<h3>Aligned Sleep(1): p50 (dot) to p99 (line), red ring = extra ticks above background</h3><svg viewBox="0 0 960 380" role="img" aria-label="Aligned Sleep(1): p50 (dot) to p99 (line), red ring = extra ticks above background">
+<rect x="0" y="0" width="960" height="380" fill="var(--panel)"/>
+<line x1="70" y1="330.0" x2="940" y2="330.0" stroke="var(--grid)"/>
+<text x="64" y="334.0" text-anchor="end" class="ax">950</text>
+<line x1="70" y1="270.0" x2="940" y2="270.0" stroke="var(--grid)"/>
+<text x="64" y="274.0" text-anchor="end" class="ax">1080</text>
+<line x1="70" y1="210.0" x2="940" y2="210.0" stroke="var(--grid)"/>
+<text x="64" y="214.0" text-anchor="end" class="ax">1210</text>
+<line x1="70" y1="150.0" x2="940" y2="150.0" stroke="var(--grid)"/>
+<text x="64" y="154.0" text-anchor="end" class="ax">1340</text>
+<line x1="70" y1="90.0" x2="940" y2="90.0" stroke="var(--grid)"/>
+<text x="64" y="94.0" text-anchor="end" class="ax">1470</text>
+<line x1="70" y1="30.0" x2="940" y2="30.0" stroke="var(--grid)"/>
+<text x="64" y="34.0" text-anchor="end" class="ax">1600</text>
+<text x="70.0" y="348" text-anchor="middle" class="ax">499.5</text>
+<text x="178.8" y="348" text-anchor="middle" class="ax">501.5</text>
+<text x="287.5" y="348" text-anchor="middle" class="ax">503.5</text>
+<text x="396.2" y="348" text-anchor="middle" class="ax">505.5</text>
+<text x="505.0" y="348" text-anchor="middle" class="ax">507.5</text>
+<text x="613.8" y="348" text-anchor="middle" class="ax">509.5</text>
+<text x="722.5" y="348" text-anchor="middle" class="ax">511.5</text>
+<text x="831.2" y="348" text-anchor="middle" class="ax">513.5</text>
+<text x="940.0" y="348" text-anchor="middle" class="ax">515.5</text>
+<text x="505" y="372" text-anchor="middle" class="lab">granted resolution (us)</text>
+<text x="14" y="180" text-anchor="middle" class="lab" transform="rotate(-90 14 180)">Sleep(1) duration (us)</text>
+<path d="M70.0,307.4 L75.4,307.3 L80.9,307.2 L86.3,307.1 L91.7,307.0 L97.2,306.9 L102.6,306.8 L108.1,306.7 L113.5,306.6 L118.9,306.6 L124.4,306.5 L129.8,306.4 L135.2,306.3 L140.7,306.2 L146.1,306.1 L151.6,306.0 L157.0,305.9 L162.4,305.8 L167.9,305.7 L173.3,305.6 L178.8,305.5 L184.2,305.4 L189.6,305.4 L195.1,305.3 L200.5,305.2 L205.9,305.1 L211.4,305.0 L216.8,304.9 L222.3,304.8 L227.7,304.7 L233.1,304.6 L238.6,304.5 L244.0,304.4 L249.4,304.3 L254.9,304.2 L260.3,304.2 L265.8,304.1 L271.2,304.0 L276.6,303.9 L282.1,303.8 L287.5,303.7 L292.9,303.6 L298.4,303.5 L303.8,303.4 L309.2,303.3 L314.7,303.2 L320.1,303.1 L325.6,303.0 L331.0,303.0 L336.4,302.9 L341.9,302.8 L347.3,302.7 L352.7,302.6 L358.2,302.5 L363.6,302.4 L369.1,302.3 L374.5,302.2 L379.9,302.1 L385.4,302.0 L390.8,301.9 L396.2,301.8 L401.7,301.8 L407.1,301.7 L412.6,301.6 L418.0,301.5 L423.4,301.4 L428.9,301.3 L434.3,301.2 L439.8,301.1 L445.2,301.0 L450.6,300.9 L456.1,300.8 L461.5,300.7 L466.9,300.6 L472.4,300.6 L477.8,300.5 L483.3,300.4 L488.7,300.3 L494.1,300.2 L499.6,300.1 L505.0,300.0 L510.4,299.9 L515.9,299.8 L521.3,299.7 L526.7,299.6 L532.2,299.5 L537.6,299.4 L543.1,299.4 L548.5,299.3 L553.9,299.2 L559.4,299.1 L564.8,299.0 L570.2,298.9 L575.7,298.8 L581.1,298.7 L586.6,298.6 L592.0,298.5 L597.4,298.4 L602.9,298.3 L608.3,298.2 L613.8,298.2 L619.2,298.1 L624.6,298.0 L630.1,297.9 L635.5,297.8 L640.9,297.7 L646.4,297.6 L651.8,297.5 L657.3,297.4 L662.7,297.3 L668.1,297.2 L673.6,297.1 L679.0,297.0 L684.4,297.0 L689.9,296.9 L695.3,296.8 L700.8,296.7 L706.2,296.6 L711.6,296.5 L717.1,296.4 L722.5,296.3 L727.9,296.2 L733.4,296.1 L738.8,296.0 L744.2,295.9 L749.7,295.8 L755.1,295.8 L760.6,295.7 L766.0,295.6 L771.4,295.5 L776.9,295.4 L782.3,295.3 L787.8,295.2 L793.2,295.1 L798.6,295.0 L804.1,294.9 L809.5,294.8 L814.9,294.7 L820.4,294.6 L825.8,294.6 L831.2,294.5 L836.7,294.4 L842.1,294.3 L847.6,294.2 L853.0,294.1 L858.4,294.0 L863.9,293.9 L869.3,293.8 L874.7,293.7 L880.2,293.6 L885.6,293.5 L891.1,293.4 L896.5,293.4 L901.9,293.3 L907.4,293.2 L912.8,293.1 L918.3,293.0 L923.7,292.9 L929.1,292.8 L934.6,292.7 L940.0,292.6" fill="none" stroke="var(--muted)" stroke-dasharray="2 4"/>
+<path d="M70.0,76.8 L75.4,76.7 L80.9,76.6 L86.3,76.4 L91.7,76.3 L97.2,76.2 L102.6,76.0 L108.1,75.9 L113.5,75.7 L118.9,75.6 L124.4,75.5 L129.8,75.3 L135.2,75.2 L140.7,75.0 L146.1,74.9 L151.6,74.8 L157.0,74.6 L162.4,74.5 L167.9,74.4 L173.3,74.2 L178.8,74.1 L184.2,73.9 L189.6,73.8 L195.1,73.7 L200.5,73.5 L205.9,73.4 L211.4,73.2 L216.8,73.1 L222.3,73.0 L227.7,72.8 L233.1,72.7 L238.6,72.6 L244.0,72.4 L249.4,72.3 L254.9,72.1 L260.3,72.0 L265.8,71.9 L271.2,71.7 L276.6,71.6 L282.1,71.4 L287.5,71.3 L292.9,71.2 L298.4,71.0 L303.8,70.9 L309.2,70.8 L314.7,70.6 L320.1,70.5 L325.6,70.3 L331.0,70.2 L336.4,70.1 L341.9,69.9 L347.3,69.8 L352.7,69.6 L358.2,69.5 L363.6,69.4 L369.1,69.2 L374.5,69.1 L379.9,69.0 L385.4,68.8 L390.8,68.7 L396.2,68.5 L401.7,68.4 L407.1,68.3 L412.6,68.1 L418.0,68.0 L423.4,67.8 L428.9,67.7 L434.3,67.6 L439.8,67.4 L445.2,67.3 L450.6,67.2 L456.1,67.0 L461.5,66.9 L466.9,66.7 L472.4,66.6 L477.8,66.5 L483.3,66.3 L488.7,66.2 L494.1,66.0 L499.6,65.9 L505.0,65.8 L510.4,65.6 L515.9,65.5 L521.3,65.4 L526.7,65.2 L532.2,65.1 L537.6,64.9 L543.1,64.8 L548.5,64.7 L553.9,64.5 L559.4,64.4 L564.8,64.2 L570.2,64.1 L575.7,64.0 L581.1,63.8 L586.6,63.7 L592.0,63.6 L597.4,63.4 L602.9,63.3 L608.3,63.1 L613.8,63.0 L619.2,62.9 L624.6,62.7 L630.1,62.6 L635.5,62.4 L640.9,62.3 L646.4,62.2 L651.8,62.0 L657.3,61.9 L662.7,61.8 L668.1,61.6 L673.6,61.5 L679.0,61.3 L684.4,61.2 L689.9,61.1 L695.3,60.9 L700.8,60.8 L706.2,60.6 L711.6,60.5 L717.1,60.4 L722.5,60.2 L727.9,60.1 L733.4,60.0 L738.8,59.8 L744.2,59.7 L749.7,59.5 L755.1,59.4 L760.6,59.3 L766.0,59.1 L771.4,59.0 L776.9,58.8 L782.3,58.7 L787.8,58.6 L793.2,58.4 L798.6,58.3 L804.1,58.2 L809.5,58.0 L814.9,57.9 L820.4,57.7 L825.8,57.6 L831.2,57.5 L836.7,57.3 L842.1,57.2 L847.6,57.0 L853.0,56.9 L858.4,56.8 L863.9,56.6 L869.3,56.5 L874.7,56.4 L880.2,56.2 L885.6,56.1 L891.1,55.9 L896.5,55.8 L901.9,55.7 L907.4,55.5 L912.8,55.4 L918.3,55.2 L923.7,55.1 L929.1,55.0 L934.6,54.8 L940.0,54.7" fill="none" stroke="var(--muted)" stroke-dasharray="2 4"/>
+<line x1="738.8" y1="30" x2="738.8" y2="330" stroke="var(--bad)" stroke-dasharray="4 3"/>
+<text x="742.8" y="42" class="vl" fill="var(--bad)">edge</text>
+<line x1="891.1" y1="30" x2="891.1" y2="330" stroke="var(--good)" stroke-dasharray="4 3"/>
+<text x="895.1" y="56" class="vl" fill="var(--good)">g*</text>
+<line x1="477.8" y1="30" x2="477.8" y2="330" stroke="var(--muted)" stroke-dasharray="4 3"/>
+<text x="481.8" y="70" class="vl" fill="var(--muted)">0.507</text>
+<line x1="97.2" y1="76.4" x2="97.2" y2="74.8" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="97.2" cy="76.4" r="3" fill="#2563eb"><title>prime95/raw.csv: 500.00 us -> 1499.5 us</title></circle>
+<line x1="108.1" y1="76.1" x2="108.1" y2="74.4" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="108.1" cy="76.1" r="3" fill="#2563eb"><title>prime95/raw.csv: 500.20 us -> 1500.1 us</title></circle>
+<circle cx="108.1" cy="76.1" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="129.8" y1="75.6" x2="129.8" y2="73.8" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="129.8" cy="75.6" r="3" fill="#2563eb"><title>prime95/raw.csv: 500.60 us -> 1501.2 us</title></circle>
+<circle cx="129.8" cy="75.6" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="151.6" y1="75.0" x2="151.6" y2="73.4" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="151.6" cy="75.0" r="3" fill="#2563eb"><title>prime95/raw.csv: 501.00 us -> 1502.4 us</title></circle>
+<circle cx="151.6" cy="75.0" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="173.3" y1="74.4" x2="173.3" y2="72.8" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="173.3" cy="74.4" r="3" fill="#2563eb"><title>prime95/raw.csv: 501.40 us -> 1503.8 us</title></circle>
+<circle cx="173.3" cy="74.4" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="195.1" y1="73.9" x2="195.1" y2="72.2" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="195.1" cy="73.9" r="3" fill="#2563eb"><title>prime95/raw.csv: 501.80 us -> 1504.8 us</title></circle>
+<circle cx="195.1" cy="73.9" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="216.8" y1="73.3" x2="216.8" y2="71.0" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="216.8" cy="73.3" r="3" fill="#2563eb"><title>prime95/raw.csv: 502.20 us -> 1506.2 us</title></circle>
+<circle cx="216.8" cy="73.3" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="238.6" y1="72.7" x2="238.6" y2="70.6" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="238.6" cy="72.7" r="3" fill="#2563eb"><title>prime95/raw.csv: 502.60 us -> 1507.4 us</title></circle>
+<circle cx="238.6" cy="72.7" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="260.3" y1="72.2" x2="260.3" y2="70.6" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="260.3" cy="72.2" r="3" fill="#2563eb"><title>prime95/raw.csv: 503.00 us -> 1508.5 us</title></circle>
+<circle cx="260.3" cy="72.2" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="282.1" y1="71.7" x2="282.1" y2="70.0" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="282.1" cy="71.7" r="3" fill="#2563eb"><title>prime95/raw.csv: 503.40 us -> 1509.7 us</title></circle>
+<circle cx="282.1" cy="71.7" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="303.8" y1="71.1" x2="303.8" y2="69.5" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="303.8" cy="71.1" r="3" fill="#2563eb"><title>prime95/raw.csv: 503.80 us -> 1510.9 us</title></circle>
+<circle cx="303.8" cy="71.1" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="325.6" y1="70.6" x2="325.6" y2="69.0" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="325.6" cy="70.6" r="3" fill="#2563eb"><title>prime95/raw.csv: 504.20 us -> 1512.1 us</title></circle>
+<circle cx="325.6" cy="70.6" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="347.3" y1="70.2" x2="347.3" y2="68.8" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="347.3" cy="70.2" r="3" fill="#2563eb"><title>prime95/raw.csv: 504.60 us -> 1513.0 us</title></circle>
+<circle cx="347.3" cy="70.2" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="369.1" y1="70.1" x2="369.1" y2="68.4" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="369.1" cy="70.1" r="3" fill="#2563eb"><title>prime95/raw.csv: 505.00 us -> 1513.0 us</title></circle>
+<circle cx="369.1" cy="70.1" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="390.8" y1="301.7" x2="390.8" y2="68.1" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="390.8" cy="301.7" r="3" fill="#2563eb"><title>prime95/raw.csv: 505.40 us -> 1011.3 us</title></circle>
+<circle cx="390.8" cy="301.7" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="412.6" y1="301.7" x2="412.6" y2="68.2" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="412.6" cy="301.7" r="3" fill="#2563eb"><title>prime95/raw.csv: 505.80 us -> 1011.3 us</title></circle>
+<circle cx="412.6" cy="301.7" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="434.3" y1="301.3" x2="434.3" y2="68.3" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="434.3" cy="301.3" r="3" fill="#2563eb"><title>prime95/raw.csv: 506.20 us -> 1012.1 us</title></circle>
+<circle cx="434.3" cy="301.3" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="456.1" y1="301.1" x2="456.1" y2="68.9" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="456.1" cy="301.1" r="3" fill="#2563eb"><title>prime95/raw.csv: 506.60 us -> 1012.6 us</title></circle>
+<circle cx="456.1" cy="301.1" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="477.8" y1="300.7" x2="477.8" y2="70.1" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="477.8" cy="300.7" r="3" fill="#2563eb"><title>prime95/raw.csv: 507.00 us -> 1013.4 us</title></circle>
+<circle cx="477.8" cy="300.7" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="499.6" y1="300.4" x2="499.6" y2="289.1" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="499.6" cy="300.4" r="3" fill="#2563eb"><title>prime95/raw.csv: 507.40 us -> 1014.1 us</title></circle>
+<circle cx="499.6" cy="300.4" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="521.3" y1="300.0" x2="521.3" y2="298.3" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="521.3" cy="300.0" r="3" fill="#2563eb"><title>prime95/raw.csv: 507.80 us -> 1015.0 us</title></circle>
+<line x1="543.1" y1="299.6" x2="543.1" y2="298.2" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="543.1" cy="299.6" r="3" fill="#2563eb"><title>prime95/raw.csv: 508.20 us -> 1015.9 us</title></circle>
+<line x1="564.8" y1="299.3" x2="564.8" y2="297.6" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="564.8" cy="299.3" r="3" fill="#2563eb"><title>prime95/raw.csv: 508.60 us -> 1016.6 us</title></circle>
+<line x1="586.6" y1="298.9" x2="586.6" y2="297.4" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="586.6" cy="298.9" r="3" fill="#2563eb"><title>prime95/raw.csv: 509.00 us -> 1017.4 us</title></circle>
+<line x1="608.3" y1="298.5" x2="608.3" y2="296.7" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="608.3" cy="298.5" r="3" fill="#2563eb"><title>prime95/raw.csv: 509.40 us -> 1018.3 us</title></circle>
+<line x1="630.1" y1="298.2" x2="630.1" y2="296.7" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="630.1" cy="298.2" r="3" fill="#2563eb"><title>prime95/raw.csv: 509.80 us -> 1019.0 us</title></circle>
+<line x1="651.8" y1="297.7" x2="651.8" y2="296.3" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="651.8" cy="297.7" r="3" fill="#2563eb"><title>prime95/raw.csv: 510.20 us -> 1019.9 us</title></circle>
+<line x1="673.6" y1="297.4" x2="673.6" y2="295.8" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="673.6" cy="297.4" r="3" fill="#2563eb"><title>prime95/raw.csv: 510.60 us -> 1020.6 us</title></circle>
+<line x1="695.3" y1="297.1" x2="695.3" y2="295.5" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="695.3" cy="297.1" r="3" fill="#2563eb"><title>prime95/raw.csv: 511.00 us -> 1021.3 us</title></circle>
+<line x1="717.1" y1="296.7" x2="717.1" y2="283.2" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="717.1" cy="296.7" r="3" fill="#2563eb"><title>prime95/raw.csv: 511.40 us -> 1022.2 us</title></circle>
+<circle cx="717.1" cy="296.7" r="7" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+<line x1="738.8" y1="296.4" x2="738.8" y2="294.9" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="738.8" cy="296.4" r="3" fill="#2563eb"><title>prime95/raw.csv: 511.80 us -> 1022.9 us</title></circle>
+<line x1="760.6" y1="296.0" x2="760.6" y2="294.5" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="760.6" cy="296.0" r="3" fill="#2563eb"><title>prime95/raw.csv: 512.20 us -> 1023.7 us</title></circle>
+<line x1="782.3" y1="295.6" x2="782.3" y2="294.0" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="782.3" cy="295.6" r="3" fill="#2563eb"><title>prime95/raw.csv: 512.60 us -> 1024.5 us</title></circle>
+<line x1="804.1" y1="295.3" x2="804.1" y2="292.9" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="804.1" cy="295.3" r="3" fill="#2563eb"><title>prime95/raw.csv: 513.00 us -> 1025.2 us</title></circle>
+<line x1="825.8" y1="294.8" x2="825.8" y2="293.3" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="825.8" cy="294.8" r="3" fill="#2563eb"><title>prime95/raw.csv: 513.40 us -> 1026.2 us</title></circle>
+<line x1="847.6" y1="294.5" x2="847.6" y2="292.8" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="847.6" cy="294.5" r="3" fill="#2563eb"><title>prime95/raw.csv: 513.80 us -> 1027.0 us</title></circle>
+<line x1="869.3" y1="294.1" x2="869.3" y2="292.2" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="869.3" cy="294.1" r="3" fill="#2563eb"><title>prime95/raw.csv: 514.20 us -> 1027.7 us</title></circle>
+<line x1="891.1" y1="293.7" x2="891.1" y2="292.0" stroke="#2563eb" stroke-opacity="0.45"/>
+<circle cx="891.1" cy="293.7" r="3" fill="#2563eb"><title>prime95/raw.csv: 514.60 us -> 1028.7 us</title></circle>
+<circle cx="740" cy="144.0" r="4" fill="#2563eb"/>
+<text x="750" y="148.0" class="ax">prime95/raw.csv</text>
+</svg>
+<h3>Edge per load</h3><div class="tw"><table><thead><tr><th>load</th><th>background</th><th>edge_hns</th><th>bistable_hns</th><th>always_extra_hns</th></tr></thead><tbody><tr><td>prime95/raw.csv</td><td>0.00239</td><td>5118</td><td>5046 5050 5054 5058 5062 5066 5070 5074 5114</td><td>5002 5006 5010 5014 5018 5022 5026 5030 5034 5038 5042</td></tr></tbody></table></div>
+<h3>What the community rule (lowest mean delta per request) would pick</h3><div class="tw"><table><thead><tr><th>load</th><th>request_hns</th><th>granted_hns</th><th>mean_delta_us</th><th>sd_us</th></tr></thead><tbody><tr><td>prime95/raw.csv</td><td>5078</td><td>5078</td><td>16.21</td><td>23.49</td></tr></tbody></table></div>
+<h3>Random-phase Sleep(1) p50: a call made after some work does not see the edge</h3><svg viewBox="0 0 960 380" role="img" aria-label="Random-phase Sleep(1) p50: a call made after some work does not see the edge">
+<rect x="0" y="0" width="960" height="380" fill="var(--panel)"/>
+<line x1="70" y1="330.0" x2="940" y2="330.0" stroke="var(--grid)"/>
+<text x="64" y="334.0" text-anchor="end" class="ax">950</text>
+<line x1="70" y1="270.0" x2="940" y2="270.0" stroke="var(--grid)"/>
+<text x="64" y="274.0" text-anchor="end" class="ax">1080</text>
+<line x1="70" y1="210.0" x2="940" y2="210.0" stroke="var(--grid)"/>
+<text x="64" y="214.0" text-anchor="end" class="ax">1210</text>
+<line x1="70" y1="150.0" x2="940" y2="150.0" stroke="var(--grid)"/>
+<text x="64" y="154.0" text-anchor="end" class="ax">1340</text>
+<line x1="70" y1="90.0" x2="940" y2="90.0" stroke="var(--grid)"/>
+<text x="64" y="94.0" text-anchor="end" class="ax">1470</text>
+<line x1="70" y1="30.0" x2="940" y2="30.0" stroke="var(--grid)"/>
+<text x="64" y="34.0" text-anchor="end" class="ax">1600</text>
+<text x="70.0" y="348" text-anchor="middle" class="ax">499.5</text>
+<text x="178.8" y="348" text-anchor="middle" class="ax">501.5</text>
+<text x="287.5" y="348" text-anchor="middle" class="ax">503.5</text>
+<text x="396.2" y="348" text-anchor="middle" class="ax">505.5</text>
+<text x="505.0" y="348" text-anchor="middle" class="ax">507.5</text>
+<text x="613.8" y="348" text-anchor="middle" class="ax">509.5</text>
+<text x="722.5" y="348" text-anchor="middle" class="ax">511.5</text>
+<text x="831.2" y="348" text-anchor="middle" class="ax">513.5</text>
+<text x="940.0" y="348" text-anchor="middle" class="ax">515.5</text>
+<text x="505" y="372" text-anchor="middle" class="lab">granted resolution (us)</text>
+<text x="14" y="180" text-anchor="middle" class="lab" transform="rotate(-90 14 180)">Sleep(1) duration (us)</text>
+<path d="M70.0,191.7 L75.4,191.6 L80.9,191.6 L86.3,191.6 L91.7,191.6 L97.2,191.5 L102.6,191.5 L108.1,191.5 L113.5,191.5 L118.9,191.4 L124.4,191.4 L129.8,191.4 L135.2,191.4 L140.7,191.4 L146.1,191.3 L151.6,191.3 L157.0,191.3 L162.4,191.3 L167.9,191.2 L173.3,191.2 L178.8,191.2 L184.2,191.2 L189.6,191.1 L195.1,191.1 L200.5,191.1 L205.9,191.1 L211.4,191.1 L216.8,191.0 L222.3,191.0 L227.7,191.0 L233.1,191.0 L238.6,190.9 L244.0,190.9 L249.4,190.9 L254.9,190.9 L260.3,190.8 L265.8,190.8 L271.2,190.8 L276.6,190.8 L282.1,190.8 L287.5,190.7 L292.9,190.7 L298.4,190.7 L303.8,190.7 L309.2,190.6 L314.7,190.6 L320.1,190.6 L325.6,190.6 L331.0,190.5 L336.4,190.5 L341.9,190.5 L347.3,190.5 L352.7,190.5 L358.2,190.4 L363.6,190.4 L369.1,190.4 L374.5,190.4 L379.9,190.3 L385.4,190.3 L390.8,190.3 L396.2,190.3 L401.7,190.2 L407.1,190.2 L412.6,190.2 L418.0,190.2 L423.4,190.2 L428.9,190.1 L434.3,190.1 L439.8,190.1 L445.2,190.1 L450.6,190.0 L456.1,190.0 L461.5,190.0 L466.9,190.0 L472.4,189.9 L477.8,189.9 L483.3,189.9 L488.7,189.9 L494.1,189.9 L499.6,189.8 L505.0,189.8 L510.4,189.8 L515.9,189.8 L521.3,189.7 L526.7,189.7 L532.2,189.7 L537.6,189.7 L543.1,189.6 L548.5,189.6 L553.9,189.6 L559.4,189.6 L564.8,189.6 L570.2,189.5 L575.7,189.5 L581.1,189.5 L586.6,189.5 L592.0,189.4 L597.4,189.4 L602.9,189.4 L608.3,189.4 L613.8,189.3 L619.2,189.3 L624.6,189.3 L630.1,189.3 L635.5,189.3 L640.9,189.2 L646.4,189.2 L651.8,189.2 L657.3,189.2 L662.7,189.1 L668.1,189.1 L673.6,189.1 L679.0,189.1 L684.4,189.0 L689.9,189.0 L695.3,189.0 L700.8,189.0 L706.2,189.0 L711.6,188.9 L717.1,188.9 L722.5,188.9 L727.9,188.9 L733.4,188.8 L738.8,188.8 L744.2,188.8 L749.7,188.8 L755.1,188.7 L760.6,188.7 L766.0,188.7 L771.4,188.7 L776.9,188.7 L782.3,188.6 L787.8,188.6 L793.2,188.6 L798.6,188.6 L804.1,188.5 L809.5,188.5 L814.9,188.5 L820.4,188.5 L825.8,188.4 L831.2,188.4 L836.7,188.4 L842.1,188.4 L847.6,188.4 L853.0,188.3 L858.4,188.3 L863.9,188.3 L869.3,188.3 L874.7,188.2 L880.2,188.2 L885.6,188.2 L891.1,188.2 L896.5,188.1 L901.9,188.1 L907.4,188.1 L912.8,188.1 L918.3,188.1 L923.7,188.0 L929.1,188.0 L934.6,188.0 L940.0,188.0" fill="none" stroke="var(--muted)" stroke-dasharray="2 4"/>
+<circle cx="97.2" cy="189.5" r="3" fill="#2563eb"><title>prime95/raw.csv: 500.00 us -> 1254.5 us</title></circle>
+<circle cx="108.1" cy="184.1" r="3" fill="#2563eb"><title>prime95/raw.csv: 500.20 us -> 1266.2 us</title></circle>
+<circle cx="129.8" cy="191.4" r="3" fill="#2563eb"><title>prime95/raw.csv: 500.60 us -> 1250.3 us</title></circle>
+<circle cx="151.6" cy="187.1" r="3" fill="#2563eb"><title>prime95/raw.csv: 501.00 us -> 1259.7 us</title></circle>
+<circle cx="173.3" cy="183.6" r="3" fill="#2563eb"><title>prime95/raw.csv: 501.40 us -> 1267.3 us</title></circle>
+<circle cx="195.1" cy="189.6" r="3" fill="#2563eb"><title>prime95/raw.csv: 501.80 us -> 1254.2 us</title></circle>
+<circle cx="216.8" cy="184.5" r="3" fill="#2563eb"><title>prime95/raw.csv: 502.20 us -> 1265.3 us</title></circle>
+<circle cx="238.6" cy="181.8" r="3" fill="#2563eb"><title>prime95/raw.csv: 502.60 us -> 1271.2 us</title></circle>
+<circle cx="260.3" cy="195.2" r="3" fill="#2563eb"><title>prime95/raw.csv: 503.00 us -> 1242.2 us</title></circle>
+<circle cx="282.1" cy="187.1" r="3" fill="#2563eb"><title>prime95/raw.csv: 503.40 us -> 1259.6 us</title></circle>
+<circle cx="303.8" cy="177.6" r="3" fill="#2563eb"><title>prime95/raw.csv: 503.80 us -> 1280.1 us</title></circle>
+<circle cx="325.6" cy="183.5" r="3" fill="#2563eb"><title>prime95/raw.csv: 504.20 us -> 1267.3 us</title></circle>
+<circle cx="347.3" cy="187.3" r="3" fill="#2563eb"><title>prime95/raw.csv: 504.60 us -> 1259.2 us</title></circle>
+<circle cx="369.1" cy="194.5" r="3" fill="#2563eb"><title>prime95/raw.csv: 505.00 us -> 1243.6 us</title></circle>
+<circle cx="390.8" cy="186.6" r="3" fill="#2563eb"><title>prime95/raw.csv: 505.40 us -> 1260.8 us</title></circle>
+<circle cx="412.6" cy="182.1" r="3" fill="#2563eb"><title>prime95/raw.csv: 505.80 us -> 1270.3 us</title></circle>
+<circle cx="434.3" cy="176.5" r="3" fill="#2563eb"><title>prime95/raw.csv: 506.20 us -> 1282.7 us</title></circle>
+<circle cx="456.1" cy="178.9" r="3" fill="#2563eb"><title>prime95/raw.csv: 506.60 us -> 1277.4 us</title></circle>
+<circle cx="477.8" cy="189.9" r="3" fill="#2563eb"><title>prime95/raw.csv: 507.00 us -> 1253.7 us</title></circle>
+<circle cx="499.6" cy="192.6" r="3" fill="#2563eb"><title>prime95/raw.csv: 507.40 us -> 1247.8 us</title></circle>
+<circle cx="521.3" cy="192.9" r="3" fill="#2563eb"><title>prime95/raw.csv: 507.80 us -> 1247.1 us</title></circle>
+<circle cx="543.1" cy="184.2" r="3" fill="#2563eb"><title>prime95/raw.csv: 508.20 us -> 1265.8 us</title></circle>
+<circle cx="564.8" cy="176.1" r="3" fill="#2563eb"><title>prime95/raw.csv: 508.60 us -> 1283.5 us</title></circle>
+<circle cx="586.6" cy="188.3" r="3" fill="#2563eb"><title>prime95/raw.csv: 509.00 us -> 1257.0 us</title></circle>
+<circle cx="608.3" cy="175.8" r="3" fill="#2563eb"><title>prime95/raw.csv: 509.40 us -> 1284.2 us</title></circle>
+<circle cx="630.1" cy="173.5" r="3" fill="#2563eb"><title>prime95/raw.csv: 509.80 us -> 1289.1 us</title></circle>
+<circle cx="651.8" cy="184.0" r="3" fill="#2563eb"><title>prime95/raw.csv: 510.20 us -> 1266.4 us</title></circle>
+<circle cx="673.6" cy="193.2" r="3" fill="#2563eb"><title>prime95/raw.csv: 510.60 us -> 1246.5 us</title></circle>
+<circle cx="695.3" cy="180.2" r="3" fill="#2563eb"><title>prime95/raw.csv: 511.00 us -> 1274.6 us</title></circle>
+<circle cx="717.1" cy="181.5" r="3" fill="#2563eb"><title>prime95/raw.csv: 511.40 us -> 1271.7 us</title></circle>
+<circle cx="738.8" cy="175.8" r="3" fill="#2563eb"><title>prime95/raw.csv: 511.80 us -> 1284.2 us</title></circle>
+<circle cx="760.6" cy="190.4" r="3" fill="#2563eb"><title>prime95/raw.csv: 512.20 us -> 1252.4 us</title></circle>
+<circle cx="782.3" cy="182.3" r="3" fill="#2563eb"><title>prime95/raw.csv: 512.60 us -> 1270.0 us</title></circle>
+<circle cx="804.1" cy="184.7" r="3" fill="#2563eb"><title>prime95/raw.csv: 513.00 us -> 1264.9 us</title></circle>
+<circle cx="825.8" cy="180.0" r="3" fill="#2563eb"><title>prime95/raw.csv: 513.40 us -> 1275.1 us</title></circle>
+<circle cx="847.6" cy="181.8" r="3" fill="#2563eb"><title>prime95/raw.csv: 513.80 us -> 1271.0 us</title></circle>
+<circle cx="869.3" cy="187.3" r="3" fill="#2563eb"><title>prime95/raw.csv: 514.20 us -> 1259.2 us</title></circle>
+<circle cx="891.1" cy="197.4" r="3" fill="#2563eb"><title>prime95/raw.csv: 514.60 us -> 1237.2 us</title></circle>
+<circle cx="740" cy="144.0" r="4" fill="#2563eb"/>
+<text x="750" y="148.0" class="ax">prime95/raw.csv</text>
+</svg>
+<h3>Anchors and the no-request reference</h3><div class="tw"><table><thead><tr><th>load</th><th>phase</th><th>granted_hns</th><th>requests</th><th>n</th><th>p50_us</th><th>p99_us</th></tr></thead><tbody><tr><td>prime95/raw.csv</td><td>aligned</td><td>5150</td><td>5150</td><td>900</td><td>1029.4</td><td>1033.2</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5154</td><td>5154</td><td>900</td><td>1030.1</td><td>1033.5</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5158</td><td>5158</td><td>900</td><td>1031.1</td><td>1034.3</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5162</td><td>5162</td><td>900</td><td>1031.7</td><td>1035.5</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5166</td><td>5166</td><td>900</td><td>1032.6</td><td>1036.3</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5170</td><td>5170</td><td>900</td><td>1033.3</td><td>1036.9</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5174</td><td>5174</td><td>900</td><td>1034.2</td><td>1038.4</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5178</td><td>5178</td><td>900</td><td>1034.9</td><td>1038.0</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5182</td><td>5182</td><td>900</td><td>1035.7</td><td>1039.4</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5186</td><td>5186</td><td>900</td><td>1036.6</td><td>1040.2</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5190</td><td>5190</td><td>900</td><td>1037.3</td><td>1040.6</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5194</td><td>5194</td><td>900</td><td>1038.1</td><td>1041.5</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5198</td><td>5198</td><td>900</td><td>1039.0</td><td>1042.3</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5200</td><td>5200</td><td>900</td><td>1039.5</td><td>1042.7</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5202</td><td>5202</td><td>900</td><td>1039.7</td><td>1044.2</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5206</td><td>5206</td><td>900</td><td>1040.6</td><td>1043.9</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5210</td><td>5210</td><td>900</td><td>1041.4</td><td>1045.1</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5214</td><td>5214</td><td>900</td><td>1042.1</td><td>1045.5</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5218</td><td>5218</td><td>900</td><td>1043.0</td><td>1047.0</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5222</td><td>5222</td><td>900</td><td>1043.8</td><td>1046.9</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5226</td><td>5226</td><td>900</td><td>1044.5</td><td>1048.8</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5230</td><td>5230</td><td>900</td><td>1045.4</td><td>1049.0</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5234</td><td>5234</td><td>900</td><td>1046.2</td><td>1049.5</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5238</td><td>5238</td><td>900</td><td>1047.0</td><td>1050.3</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5300</td><td>5300</td><td>900</td><td>1059.3</td><td>1063.4</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>5500</td><td>5500</td><td>900</td><td>1099.5</td><td>1102.5</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>6000</td><td>6000</td><td>900</td><td>1199.5</td><td>1203.5</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>7500</td><td>7500</td><td>900</td><td>1499.7</td><td>1503.0</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>10000</td><td>10000</td><td>900</td><td>1999.5</td><td>2002.7</td></tr><tr><td>prime95/raw.csv</td><td>aligned</td><td>156250</td><td>0</td><td>900</td><td>15773.7</td><td>15801.2</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5150</td><td>5150</td><td>300</td><td>1267.0</td><td>1520.5</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5154</td><td>5154</td><td>300</td><td>1264.8</td><td>1519.6</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5158</td><td>5158</td><td>300</td><td>1269.3</td><td>1518.9</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5162</td><td>5162</td><td>300</td><td>1240.9</td><td>1522.2</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5166</td><td>5166</td><td>300</td><td>1269.8</td><td>1520.8</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5170</td><td>5170</td><td>300</td><td>1260.3</td><td>1524.1</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5174</td><td>5174</td><td>300</td><td>1278.5</td><td>1521.4</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5178</td><td>5178</td><td>300</td><td>1269.0</td><td>1520.0</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5182</td><td>5182</td><td>300</td><td>1264.3</td><td>1524.2</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5186</td><td>5186</td><td>300</td><td>1274.5</td><td>1523.5</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5190</td><td>5190</td><td>300</td><td>1255.1</td><td>1524.8</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5194</td><td>5194</td><td>300</td><td>1308.8</td><td>1522.0</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5198</td><td>5198</td><td>300</td><td>1254.9</td><td>1525.4</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5200</td><td>5200</td><td>300</td><td>1259.1</td><td>1525.2</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5202</td><td>5202</td><td>300</td><td>1265.9</td><td>1523.2</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5206</td><td>5206</td><td>300</td><td>1261.2</td><td>1528.3</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5210</td><td>5210</td><td>300</td><td>1279.3</td><td>1526.4</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5214</td><td>5214</td><td>300</td><td>1253.5</td><td>1528.4</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5218</td><td>5218</td><td>300</td><td>1275.7</td><td>1524.5</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5222</td><td>5222</td><td>300</td><td>1291.8</td><td>1523.8</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5226</td><td>5226</td><td>300</td><td>1257.2</td><td>1527.1</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5230</td><td>5230</td><td>300</td><td>1274.0</td><td>1524.6</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5234</td><td>5234</td><td>300</td><td>1258.2</td><td>1530.0</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5238</td><td>5238</td><td>300</td><td>1262.2</td><td>1522.8</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5300</td><td>5300</td><td>300</td><td>1279.8</td><td>1536.4</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>5500</td><td>5500</td><td>300</td><td>1284.0</td><td>1549.9</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>6000</td><td>6000</td><td>300</td><td>1286.8</td><td>1589.7</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>7500</td><td>7500</td><td>300</td><td>1384.8</td><td>1750.0</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>10000</td><td>10000</td><td>300</td><td>1518.5</td><td>2002.1</td></tr><tr><td>prime95/raw.csv</td><td>random</td><td>156250</td><td>0</td><td>300</td><td>8017.1</td><td>16330.3</td></tr></tbody></table></div>
+<h3>Community results.txt: as they plot it (requested) and moved to the granted value, where the sweep measured the same request</h3><svg viewBox="0 0 960 380" role="img" aria-label="Community results.txt: as they plot it (requested) and moved to the granted value, where the sweep measured the same request">
+<rect x="0" y="0" width="960" height="380" fill="var(--panel)"/>
+<line x1="70" y1="330.0" x2="940" y2="330.0" stroke="var(--grid)"/>
+<text x="64" y="334.0" text-anchor="end" class="ax">950</text>
+<line x1="70" y1="270.0" x2="940" y2="270.0" stroke="var(--grid)"/>
+<text x="64" y="274.0" text-anchor="end" class="ax">1090</text>
+<line x1="70" y1="210.0" x2="940" y2="210.0" stroke="var(--grid)"/>
+<text x="64" y="214.0" text-anchor="end" class="ax">1230</text>
+<line x1="70" y1="150.0" x2="940" y2="150.0" stroke="var(--grid)"/>
+<text x="64" y="154.0" text-anchor="end" class="ax">1370</text>
+<line x1="70" y1="90.0" x2="940" y2="90.0" stroke="var(--grid)"/>
+<text x="64" y="94.0" text-anchor="end" class="ax">1510</text>
+<line x1="70" y1="30.0" x2="940" y2="30.0" stroke="var(--grid)"/>
+<text x="64" y="34.0" text-anchor="end" class="ax">1650</text>
+<text x="70.0" y="348" text-anchor="middle" class="ax">499.0</text>
+<text x="178.8" y="348" text-anchor="middle" class="ax">536.8</text>
+<text x="287.5" y="348" text-anchor="middle" class="ax">574.5</text>
+<text x="396.2" y="348" text-anchor="middle" class="ax">612.2</text>
+<text x="505.0" y="348" text-anchor="middle" class="ax">650.0</text>
+<text x="613.8" y="348" text-anchor="middle" class="ax">687.8</text>
+<text x="722.5" y="348" text-anchor="middle" class="ax">725.5</text>
+<text x="831.2" y="348" text-anchor="middle" class="ax">763.2</text>
+<text x="940.0" y="348" text-anchor="middle" class="ax">801.0</text>
+<text x="505" y="372" text-anchor="middle" class="lab">resolution (us)</text>
+<text x="14" y="180" text-anchor="middle" class="lab" transform="rotate(-90 14 180)">1 ms + DeltaMs (us)</text>
+<circle cx="71.1" cy="30.0" r="3" fill="#2563eb"><title>requested axis: 499.40 us -> 14369.0 us</title></circle>
+<circle cx="76.9" cy="30.0" r="3" fill="#2563eb"><title>requested axis: 501.40 us -> 14941.0 us</title></circle>
+<circle cx="82.7" cy="30.0" r="3" fill="#2563eb"><title>requested axis: 503.40 us -> 15396.0 us</title></circle>
+<circle cx="88.4" cy="30.0" r="3" fill="#2563eb"><title>requested axis: 505.40 us -> 15282.0 us</title></circle>
+<circle cx="94.2" cy="30.0" r="3" fill="#2563eb"><title>requested axis: 507.40 us -> 15353.0 us</title></circle>
+<circle cx="99.9" cy="30.0" r="3" fill="#2563eb"><title>requested axis: 509.40 us -> 15405.0 us</title></circle>
+<circle cx="105.7" cy="30.0" r="3" fill="#2563eb"><title>requested axis: 511.40 us -> 14321.0 us</title></circle>
+<circle cx="128.8" cy="30.0" r="3" fill="#2563eb"><title>requested axis: 519.40 us -> 15268.0 us</title></circle>
+<circle cx="215.2" cy="30.0" r="3" fill="#2563eb"><title>requested axis: 549.40 us -> 15302.0 us</title></circle>
+<circle cx="359.2" cy="30.0" r="3" fill="#2563eb"><title>requested axis: 599.40 us -> 15545.0 us</title></circle>
+<circle cx="647.3" cy="30.0" r="3" fill="#2563eb"><title>requested axis: 699.40 us -> 15495.0 us</title></circle>
+<circle cx="935.4" cy="30.0" r="3" fill="#2563eb"><title>requested axis: 799.40 us -> 15125.0 us</title></circle>
+<line x1="130.5" y1="30.0" x2="132.2" y2="30.0" stroke="var(--muted)" stroke-width="1"/>
+<circle cx="132.2" cy="30.0" r="3" fill="#dc2626"><title>granted axis: 520.60 us -> 15268.0 us</title></circle>
+<line x1="216.9" y1="30.0" x2="218.7" y2="30.0" stroke="var(--muted)" stroke-width="1"/>
+<circle cx="218.7" cy="30.0" r="3" fill="#dc2626"><title>granted axis: 550.60 us -> 15302.0 us</title></circle>
+<line x1="361.0" y1="30.0" x2="362.7" y2="30.0" stroke="var(--muted)" stroke-width="1"/>
+<circle cx="362.7" cy="30.0" r="3" fill="#dc2626"><title>granted axis: 600.60 us -> 15545.0 us</title></circle>
+<circle cx="740" cy="144.0" r="4" fill="#2563eb"/>
+<text x="750" y="148.0" class="ax">requested axis</text>
+<circle cx="740" cy="160.0" r="4" fill="#dc2626"/>
+<text x="750" y="164.0" class="ax">granted axis</text>
+</svg>
+</main></body></html>

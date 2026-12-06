@@ -1,0 +1,20 @@
+﻿{
+    "generator":  "Test-FrameLimiter.ps1",
+    "started_utc":  "2026-10-10T10:39:49.0062479Z",
+    "load":  "smoke",
+    "priority_request":  "Normal",
+    "build":  "26300.9457",
+    "cpu_load_start":  11,
+    "qpc_hz":  10000000,
+    "hires_available":  true,
+    "entry_current_hns":  156250,
+    "frames":  60,
+    "work_fraction":  0.5,
+    "hybrid_margin_us":  2000,
+    "seed":  20260925,
+    "priority_class_achieved":  "0x20",
+    "finished_utc":  "2026-10-10T10:39:52.8133770Z",
+    "minutes":  0.05,
+    "cpu_load_end":  1,
+    "exit_current_hns":  156250
+}
