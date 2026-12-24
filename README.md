@@ -19,9 +19,8 @@ This repository contains the tools to measure the difference on your own
 machine, the raw data behind the video, the benchmark kit and its frozen
 protocol, and the full source list.
 
-**An interactive explanation of the mechanisms is in
-[`docs/index.html`](docs/index.html). The hosted copy is served at
-`https://alchemytweaks.github.io/timer-resolution/` once the site is published.**
+**Start with the [interactive explanation](https://alchemytweaks.github.io/timer-resolution/).
+The same page is in [`docs/index.html`](docs/index.html).**
 
 ---
 
